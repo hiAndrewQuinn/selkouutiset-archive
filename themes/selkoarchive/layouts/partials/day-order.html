@@ -1,0 +1,35 @@
+{{- /*
+The previous and next day page of every day page in the current language.
+
+Day pages carry no front matter date, so they are ordered by their YYYY/MM/DD
+directory, which sorts chronologically as a string. Only days with a page in
+this language count: the English pages step from one English page to the next,
+past days that exist only in Finnish. Built once per language through
+partialCached; each lookup is then a map access.
+
+@context {string} . The language code (the cache key only).
+@returns {dict} prev, next: maps from a page's RelPermalink to the page before
+  or after it (absent at either end of the archive).
+
+@example: {{ $order := partialCached "day-order.html" .Language.Lang .Language.Lang }}
+*/}}
+{{- $days := slice }}
+{{- range $p := site.RegularPages }}
+  {{- with $p.File }}
+    {{- if findRE `^\d{4}/\d{2}/\d{2}$` (replace (path.Clean .Dir) "\\" "/") 1 }}
+      {{- $days = $days | append (dict "key" (replace (path.Clean .Dir) "\\" "/") "page" $p) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- $days = sort $days "key" }}
+{{- $s := newScratch }}
+{{- $s.Set "prev" dict }}
+{{- $s.Set "next" dict }}
+{{- range $i, $d := $days }}
+  {{- if gt $i 0 }}
+    {{- $before := index $days (sub $i 1) }}
+    {{- $s.SetInMap "prev" $d.page.RelPermalink $before.page }}
+    {{- $s.SetInMap "next" $before.page.RelPermalink $d.page }}
+  {{- end }}
+{{- end }}
+{{- return dict "prev" ($s.Get "prev") "next" ($s.Get "next") }}

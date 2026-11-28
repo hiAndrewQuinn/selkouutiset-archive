@@ -13,8 +13,10 @@
   <a href="#" onclick="generateAnkiCards('section'); return false;" title="Generate flashcards for each section">[section]</a>
   </aside>
   {{ partial "repeat-notice.html" . }}
+  {{ partial "day-nav.html" . }}
   <article class="prose">
     {{ partial "photo-captions.html" . }}
   </article>
+  {{ partial "day-nav.html" . }}
   <script src="{{ "js/anki-generator.js" | relURL }}"></script>
 {{ end }}

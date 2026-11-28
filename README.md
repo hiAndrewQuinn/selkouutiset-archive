@@ -47,6 +47,8 @@ Some days are **partially lost**: for 103 TV editions from 2016–2023, yle.fi n
 
 **Photo captions** are set small, grey and italic under their photo, with the leftover *Avaa kuvien katselu* ("Open image viewer") button label above them even smaller, so the eye can skip to the news text (`partials/photo-captions.html`). A paragraph counts as a caption when it follows that label and carries a photo credit (*Kuva:*, *Grafiikka:*, ...) in the Finnish page; checked against the `<figcaption>`s in Yle's original HTML, that marks every credited caption and never the article's own text (about 2% of captions have no credit and stay plain). English pages follow the Finnish page's decision, photo by photo.
 
+**Previous / next day** links sit above and below every day's article, so the archive can be read in order either way (`partials/day-nav.html`). Days are ordered by their `YYYY/MM/DD` directory; English pages step between English pages, skipping days that exist only in Finnish. Repeat and lost-day pages are steps like any other.
+
 The `content` submodule carries the raw Yle HTML scrape as a nested submodule (`content/selkouutiset-scrape/`). `hugo.toml` excludes it with `ignoreFiles`, so only the cleaned pages are published.
 
 ### 🔄 How the live site is kept current

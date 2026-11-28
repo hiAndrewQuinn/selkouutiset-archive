@@ -1,0 +1,8 @@
+{{- /*
+A day page's date as d.m.yyyy, read from its YYYY/MM/DD directory.
+
+@context {page} . A day's page.
+@returns {string}
+*/}}
+{{- $parts := split (replace (path.Clean .File.Dir) "\\" "/") "/" }}
+{{- return printf "%d.%d.%s" (int (strings.TrimLeft "0" (index $parts 2))) (int (strings.TrimLeft "0" (index $parts 1))) (index $parts 0) }}
