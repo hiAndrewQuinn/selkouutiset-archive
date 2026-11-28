@@ -1,0 +1,33 @@
+{{- /*
+"Previous day / Next day" links for a day's page, shown above and below the
+article so the archive can be read in order, either way. The labels follow the
+page's language and name the target day.
+
+@context {page} . A day's page.
+
+@example: {{ partial "day-nav.html" . }}
+*/}}
+{{- $order := partialCached "day-order.html" .Language.Lang .Language.Lang }}
+{{- $prev := index $order.prev .RelPermalink }}
+{{- $next := index $order.next .RelPermalink }}
+{{- $fi := eq .Language.Lang "fi" }}
+{{- if or $prev $next }}
+<nav class="day-nav" aria-label="{{ cond $fi "Päivät" "Days" }}">
+  {{- with $prev }}
+  <a class="day-nav-prev" href="{{ .RelPermalink }}" rel="prev">
+    <span class="day-nav-dir">← {{ cond $fi "Edellinen" "Previous" }}</span>
+    <span class="day-nav-date">{{ partial "day-nav-date.html" . }}</span>
+  </a>
+  {{- else }}
+  <span class="day-nav-prev"></span>
+  {{- end }}
+  {{- with $next }}
+  <a class="day-nav-next" href="{{ .RelPermalink }}" rel="next">
+    <span class="day-nav-dir">{{ cond $fi "Seuraava" "Next" }} →</span>
+    <span class="day-nav-date">{{ partial "day-nav-date.html" . }}</span>
+  </a>
+  {{- else }}
+  <span class="day-nav-next"></span>
+  {{- end }}
+</nav>
+{{- end }}
