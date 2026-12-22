@@ -138,4 +138,12 @@
   thead th { border-block-end: 2px solid var(--rule); color: var(--heading); font-family: var(--font-heading); }
   summary { cursor: pointer; }
   button, input, select, textarea { font: inherit; }
+  /* Highlighted code from Hugo (Chroma) or Pygments: few colours, all from
+     the palette, so each theme stays readable. */
+  :is(.chroma, .highlight) :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nt, .ow) { color: var(--heading); }
+  :is(.chroma, .highlight) :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .gi) { color: var(--code); }
+  :is(.chroma, .highlight) :is(.nf, .fm, .nc, .nd, .na, .m, .mb, .mf, .mh, .mi, .il, .mo) { color: var(--link); }
+  :is(.chroma, .highlight) :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .ln, .lnt, .gp, .go) { color: var(--dim); }
+  .chroma .line { display: flex; }
+  .chroma .hl { background: var(--hover-bg); color: var(--hover-text); }
 }
