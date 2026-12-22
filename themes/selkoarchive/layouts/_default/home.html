@@ -78,13 +78,14 @@
       {{- $class = "lost" }}
       {{- $notes = $notes | append "(lost media)" }}
     {{- end }}
-    {{- $label := cond (eq $index 0) (printf "%s (latest)" $url) $url }}
-    {{- $tag := cond (eq $index 0) "h1" (cond (eq $index 1) "h2" "h3") }}
+    {{- $date := $day.Format "2.1.2006" }}
+    {{- $label := cond (eq $index 0) (printf "%s (latest)" $date) $date }}
+    {{- $tag := cond (eq $index 0) "h2" "h3" }}
     {{- $first := cond (eq $index 0) "latest-entry" "" }}
     {{- $body := cond $lost (printf `<span class="lost-day">%s</span>` $label) (printf `<a href="%s">%s</a>` $url $label) }}
     {{- $note := "" }}
     {{- with $notes }}{{ $note = printf ` <span class="repeat-note">%s</span>` (delimit . " ") }}{{ end }}
-    {{- printf `<%s class="%s %s">%s%s</%s>` $tag $first $class $body $note $tag | safeHTML }}
+    {{- printf `<%s class="day %s %s">%s%s</%s>` $tag $first $class $body $note $tag | safeHTML }}
     {{- end }}
   {{- end }}
   {{- end }}
