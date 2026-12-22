@@ -7,7 +7,7 @@
 // Addresses lose everything after "#" and "?" for the same reason, except campaign tags.
 (() => {
   "use strict";
-  const KEY = "phc_vMMtMq9jLCu6JGyea3fFsxU3edtADYnRG28ffofHnSHM"; // public: it can only send
+  const KEY = "phc_vMMtMq9jLCu6JGyea3fFsxU3edtADYnRG28ffofHnSHM"; // public: it can only send. gitleaks:allow
   const API = "https://eu.i.posthog.com";
   const LIBRARY = "https://eu-assets.i.posthog.com/static/array.js";
   const KEPT_PARAMS = /^(utm_[a-z]+|ref)$/;
