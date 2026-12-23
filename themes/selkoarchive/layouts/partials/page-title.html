@@ -1,0 +1,18 @@
+{{- /*
+What to call a page: in the browser's tab, in a shared link, in the feeds and in
+the search. The days' Markdown has no title of its own, so a day is named by its
+date.
+
+@context {page} . Any page.
+@returns {string} "Selkouutiset 22.12.2026", with "in English" on a translation;
+  the page's own title when it has one; else the site's.
+
+@example: {{ partial "page-title.html" . }}
+*/}}
+{{- $title := or .Title site.Title }}
+{{- if .IsHome }}{{ $title = site.Title }}{{ end }}
+{{- with findRE `^\d{4}-\d{2}-\d{2}$` (partial "edition.html" .).day }}
+  {{- $title = printf "Selkouutiset %s" ((time.AsTime (index . 0)).Format "2.1.2006") }}
+  {{- if eq $.Language.Lang "en" }}{{ $title = printf "%s in English" $title }}{{ end }}
+{{- end }}
+{{- return $title }}
