@@ -1,0 +1,25 @@
+{{- /*
+How the dictionary works, shown: a silent 14-second square video, small enough to
+leave the page in sight on a phone. Nothing of it is fetched until a reader opens
+it. Then it plays by itself, unless their system asks for less motion.
+
+The video is made by a script: scripts/promo/square.ts in the taskusanakirja repo.
+*/ -}}
+<details class="how-to" data-tsk="off" data-pagefind-ignore>
+  <summary>See how it works</summary>
+  <video data-poster="{{ "video/taskusanakirja.jpg" | relURL }}" data-src="https://taskusanakirja.com/video/embed"
+    width="1080" height="1080" preload="none" muted loop playsinline controls
+    aria-label="On a phone: turn on taskusanakirja at the top of the page, then tap any Finnish word to see its meaning in English."></video>
+  <p>Turn the dictionary on, then tap a Finnish word, or point at it with a mouse. The first time downloads about 9 MB.</p>
+</details>
+<script>
+  document.querySelector(".how-to").addEventListener("toggle", (event) => {
+    const video = event.target.querySelector("video");
+    if (!event.target.open) return video.pause();
+    if (!video.src) {
+      video.poster = video.dataset.poster;
+      video.src = video.dataset.src;
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {}); // else it has its button
+  });
+</script>

@@ -103,7 +103,7 @@ class AnkiGenerator {
     const date = dateMatch ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}` : null;
 
     // Build production URL from the date
-    const productionBaseUrl = 'https://hiandrewquinn.github.io/selkouutiset-archive';
+    const productionBaseUrl = 'https://finnish.andrew-quinn.me/selkouutiset-archive';
     const articleUrl = dateMatch
       ? `${productionBaseUrl}/${dateMatch[1]}/${dateMatch[2]}/${dateMatch[3]}/`
       : productionBaseUrl;

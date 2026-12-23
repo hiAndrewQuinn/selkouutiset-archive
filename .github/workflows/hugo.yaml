@@ -1,34 +1,30 @@
-# Sample workflow for building and deploying a Hugo site to GitHub Pages
+# Builds the archive and publishes it at finnish.andrew-quinn.me/selkouutiset-archive/,
+# with redirects at its old github.io address. README.md, "Where the site lives", says why
+# this takes another repository.
 name: Deploy Hugo site to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches:
       - main
-
-  # Allows you to run this workflow manually from the Actions tab
+  # Builds only: a pull request publishes nothing.
+  pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# One deployment at a time, skipping those queued between the running and the latest one.
+# A running one is never cancelled. Pull requests each have their own queue.
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
-# Default to bash
 defaults:
   run:
     shell: bash
 
 jobs:
-  # Build job
   build:
     runs-on: ubuntu-latest
     env:
@@ -36,43 +32,78 @@ jobs:
     steps:
       - name: Install Hugo CLI
         run: |
-          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
-          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
-      - name: Install Dart Sass
-        run: sudo snap install dart-sass
+          wget -nv -O "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v4
-      - name: Install Node.js dependencies
-        run: "[[ -f package-lock.json || -f npm-shrinkwrap.json ]] && npm ci || true"
-      - name: Build with Hugo
+          submodules: true
+      - name: Build the site and its search index
         env:
-          # For maximum backward compatibility with Hugo modules
           HUGO_ENVIRONMENT: production
-          HUGO_ENV: production
-        run: |
-          hugo \
-            --gc \
-            --minify \
-            --baseURL "${{ steps.pages.outputs.base_url }}/"
-      - name: Upload artifact
+        run: scripts/build-site.sh public
+      - name: Make the redirects for the old address
+        run: scripts/make-redirects.sh public redirects
+      - name: Pack the site
+        run: tar -C public -czf site.tar.gz .
+      - name: Keep the packed site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tar.gz
+          compression-level: 0
+          retention-days: 7
+      - name: Keep the redirects
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./public
+          path: redirects
 
-  # Deployment job
-  deploy:
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - name: Put the site in the release that finbug.xyz takes it from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view site >/dev/null 2>&1 ||
+            gh release create site --latest=false --title "The built site" \
+              --notes "Replaced at every update. The finbug.xyz repository publishes it at https://finnish.andrew-quinn.me/selkouutiset-archive/."
+          gh release upload site site.tar.gz --clobber
+      - name: Tell finbug.xyz to publish it
+        env:
+          DEPLOY_KEY: ${{ secrets.FINNISH_SITE_DEPLOY_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          # GitHub's own list of its host keys, over HTTPS.
+          curl -fsS --retry 3 https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          git clone -q --depth 1 git@github.com:hiAndrewQuinn/finbug.xyz.git "$RUNNER_TEMP/finnish"
+          cd "$RUNNER_TEMP/finnish"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q --allow-empty -m "Selkouutiset Archive updated: $GITHUB_SHA"
+          git push -q --force origin HEAD:archive-updated
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key"
+
+  redirects:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
+      url: https://finnish.andrew-quinn.me/selkouutiset-archive/
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - name: Publish the redirects at the old address
         uses: actions/deploy-pages@v4

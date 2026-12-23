@@ -1,4 +1,6 @@
-baseURL = 'https://example.org/'
+# Served by the finbug.xyz repo, which puts this site beside the Finnish tools page:
+# see "Where the site lives" in README.md. The old github.io address redirects here.
+baseURL = 'https://finnish.andrew-quinn.me/selkouutiset-archive/'
 languageCode = 'fi'
 title = "Andrew's Selkouutiset Archive"
 theme = 'selkoarchive'

@@ -11,6 +11,7 @@
   <main>
     {{ block "main" . }}{{ end }}
   </main>
+  {{ if not .IsHome }}{{ partial "search-button.html" . }}{{ end }}
   <footer>
     {{ partial "footer.html" . }}
   </footer>

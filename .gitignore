@@ -2,3 +2,5 @@
 public/
 
 *.log
+redirects/
+site.tar.gz
