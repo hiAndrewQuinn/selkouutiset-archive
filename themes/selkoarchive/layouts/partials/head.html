@@ -8,6 +8,9 @@
 {{- $title := partial "page-title.html" . }}
 {{- $description := "Yle's daily news in easy Finnish, archived by date, with an English translation." }}
 <meta name="description" content="{{ $description }}">
+{{- with site.Home.OutputFormats.Get "RSS" }}
+<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}{{ if eq $.Language.Lang "en" }} (in English){{ end }}" href="{{ .Permalink }}">
+{{- end }}
 <link rel="canonical" href="{{ .Permalink }}">
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $description }}">
