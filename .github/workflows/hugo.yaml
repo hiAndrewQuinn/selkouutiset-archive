@@ -68,16 +68,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: site
-      - name: Put the site in the release that finbug.xyz takes it from
+      - name: Put the site in the release that finnish.andrew-quinn.me takes it from
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release view site >/dev/null 2>&1 ||
             gh release create site --latest=false --title "The built site" \
-              --notes "Replaced at every update. The finbug.xyz repository publishes it at https://finnish.andrew-quinn.me/selkouutiset-archive/."
+              --notes "Replaced at every update. The finnish.andrew-quinn.me repository publishes it at https://finnish.andrew-quinn.me/selkouutiset-archive/."
           gh release upload site site.tar.gz --clobber
-      - name: Tell finbug.xyz to publish it
+      - name: Tell finnish.andrew-quinn.me to publish it
         env:
           DEPLOY_KEY: ${{ secrets.FINNISH_SITE_DEPLOY_KEY }}
         run: |
@@ -86,7 +86,7 @@ jobs:
           # GitHub's own list of its host keys, over HTTPS.
           curl -fsS --retry 3 https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
-          git clone -q --depth 1 git@github.com:hiAndrewQuinn/finbug.xyz.git "$RUNNER_TEMP/finnish"
+          git clone -q --depth 1 git@github.com:hiAndrewQuinn/finnish.andrew-quinn.me.git "$RUNNER_TEMP/finnish"
           cd "$RUNNER_TEMP/finnish"
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q --allow-empty -m "Selkouutiset Archive updated: $GITHUB_SHA"

@@ -57,10 +57,10 @@ Press <kbd>/</kbd> on any page, or its **Search the archive** button. Finnish pa
 
 ### 📍 Where the site lives
 
-At <https://finnish.andrew-quinn.me/selkouutiset-archive/>, beside the [Finnish tools page](https://finnish.andrew-quinn.me/). GitHub Pages gives a domain to one repository, and that one is [finbug.xyz](https://github.com/hiAndrewQuinn/finbug.xyz), so a deploy takes three steps ([`hugo.yaml`](.github/workflows/hugo.yaml)):
+At <https://finnish.andrew-quinn.me/selkouutiset-archive/>, beside the [Finnish tools page](https://finnish.andrew-quinn.me/). GitHub Pages gives a domain to one repository, and that one is [finnish.andrew-quinn.me](https://github.com/hiAndrewQuinn/finnish.andrew-quinn.me), so a deploy takes three steps ([`hugo.yaml`](.github/workflows/hugo.yaml)):
 
 1. build the site and put it in this repository's [`site` release](https://github.com/hiAndrewQuinn/selkouutiset-archive/releases/tag/site), as `site.tar.gz`;
-2. push an empty commit to finbug.xyz's `archive-updated` branch, whose workflow then publishes the tools page and that file together. The key for it is the secret `FINNISH_SITE_DEPLOY_KEY`, a deploy key that can write to finbug.xyz and nothing else;
+2. push an empty commit to finnish.andrew-quinn.me's `archive-updated` branch, whose workflow then publishes the tools page and that file together. The key for it is the secret `FINNISH_SITE_DEPLOY_KEY`, a deploy key that can write to finnish.andrew-quinn.me and nothing else;
 3. publish redirects at the old address, `hiandrewquinn.github.io/selkouutiset-archive/`: every page there sends its reader to the same page here ([`scripts/make-redirects.sh`](scripts/make-redirects.sh)).
 
 The same build, on your own machine:

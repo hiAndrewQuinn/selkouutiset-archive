@@ -5,16 +5,17 @@
 <script src="{{ "quinn/" | relURL }}analytics.js?v=f48d4b89" defer></script>
 <!-- /quinn:head -->
 <link rel="icon" href="https://andrew-quinn.me/favicon.ico">
+{{- $title := partial "page-title.html" . }}
 {{- $description := "Yle's daily news in easy Finnish, archived by date, with an English translation." }}
 <meta name="description" content="{{ $description }}">
 <link rel="canonical" href="{{ .Permalink }}">
-<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:image" content="https://andrew-quinn.me/img/default-og-image.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" .Title site.Title }}{{ end }}</title>
+<title>{{ if eq $title site.Title }}{{ $title }}{{ else }}{{ printf "%s | %s" $title site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
 {{ partialCached "head/js.html" . }}
 {{/* Press / to search: the index is made after Hugo, by scripts/build-site.sh. */}}
