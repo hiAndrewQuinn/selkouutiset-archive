@@ -1,8 +1,24 @@
-{{- /* Hugo's own feed template, but for the titles: page-title.html names the days. */ -}}
+{{- /*
+The feed: the newest editions first, each dated by its day. Hugo's own template knew
+neither the days' names nor their dates, which are only in their directories, so it
+listed the whole archive, oldest first, all from the year 1. Days that repeat an
+earlier edition, or whose own is lost, are left out: there is nothing new to read. A
+day that repeats in the morning and gets its edition later appears then.
+*/ -}}
+{{- $newest := 50 }}
 {{- $pages := .Data.Pages }}
 {{- if .IsHome }}{{ $pages = site.RegularPages }}{{ end }}
-{{- $limit := site.Config.Services.RSS.Limit }}
-{{- if ge $limit 1 }}{{ $pages = $pages | first $limit }}{{ end }}
+{{- $items := slice }}
+{{- range $pages }}
+  {{- if .IsPage }}
+    {{- $e := partial "edition.html" . }}
+    {{- if and (findRE `^\d{4}-\d{2}-\d{2}$` $e.day) (not $e.isRepeat) (not $e.isLost) }}
+      {{- $items = $items | append (dict "day" $e.day "page" .) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- with $items }}{{ $items = first $newest (sort . "day" "desc") }}{{ end }}
+{{- $rfc822 := "Mon, 02 Jan 2006 15:04:05 -0700" }}
 {{- $title := partial "page-title.html" . }}
 {{- if ne $title site.Title }}{{ $title = printf "%s on %s" $title site.Title }}{{ end }}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
@@ -10,23 +26,26 @@
   <channel>
     <title>{{ $title }}</title>
     <link>{{ .Permalink }}</link>
-    <description>Recent content {{ if not .IsHome }}in {{ .Title }} {{ end }}on {{ site.Title }}</description>
+    <description>{{ if .IsHome }}Yle's daily news in easy Finnish{{ if eq .Language.Lang "en" }}, translated into English{{ end }}{{ else }}Recent content in {{ $title }}{{ end }}</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>{{ site.Language.LanguageCode }}</language>
-    {{- if not .Date.IsZero }}
-    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- with $items }}
+    <lastBuildDate>{{ (time.AsTime (index . 0).day).Format $rfc822 | safeHTML }}</lastBuildDate>
     {{- end }}
     {{- with .OutputFormats.Get "RSS" }}
     {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
     {{- end }}
-    {{- range $pages }}
+    {{- range $items }}
+    {{- $date := (time.AsTime .day).Format $rfc822 }}
+    {{- with .page }}
     <item>
       <title>{{ partial "page-title.html" . }}</title>
       <link>{{ .Permalink }}</link>
-      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      <pubDate>{{ $date | safeHTML }}</pubDate>
       <guid>{{ .Permalink }}</guid>
       <description>{{ .Summary | transform.XMLEscape | safeHTML }}</description>
     </item>
+    {{- end }}
     {{- end }}
   </channel>
 </rss>

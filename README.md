@@ -55,6 +55,10 @@ The `content` submodule carries the raw Yle HTML scrape as a nested submodule (`
 
 Press <kbd>/</kbd> on any page, or its **Search the archive** button. Finnish pages search the Finnish texts and English pages the English ones, whatever form a word is in. [Pagefind](https://pagefind.app/) makes the index after Hugo has built the site, so `hugo server` has no search: build the site to try it (below). Each edition is found once, on its own day, not on the days that repeat it.
 
+### 📡 RSS
+
+The feed holds the 50 newest editions, newest first: [in Finnish](https://finnish.andrew-quinn.me/selkouutiset-archive/index.xml) or [in English](https://finnish.andrew-quinn.me/selkouutiset-archive/en/index.xml). Days that only repeat an earlier edition are left out.
+
 ### 📍 Where the site lives
 
 At <https://finnish.andrew-quinn.me/selkouutiset-archive/>, beside the [Finnish tools page](https://finnish.andrew-quinn.me/). GitHub Pages gives a domain to one repository, and that one is [finnish.andrew-quinn.me](https://github.com/hiAndrewQuinn/finnish.andrew-quinn.me), so a deploy takes three steps ([`hugo.yaml`](.github/workflows/hugo.yaml)):
