@@ -123,3 +123,18 @@ ol.photo-caption li {
   margin-block: 1em;
   font-size: 1.5em;
 }
+
+/* --- How the dictionary works (see partials/how-to-video.html) ---
+   A small square: the page around it stays in sight, also on a phone. */
+.how-to { margin: 0.5em 0 1em; }
+.how-to summary { width: fit-content; color: var(--link); cursor: pointer; }
+.how-to video {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0.75em 0 0.5em;
+  border-radius: 0.5rem;
+}
+.how-to p { max-width: 20rem; margin: 0; color: var(--dim); font-size: 0.85em; }
+@media print { .how-to { display: none; } }

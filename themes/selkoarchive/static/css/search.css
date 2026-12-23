@@ -1,0 +1,53 @@
+/* The search dialog (js/search.js) and the button that opens it. Colours come
+   from quinn.css, so the dialog follows Day, Night and Lights out. */
+.search-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.search-trigger {
+  padding: 0.5rem 1rem; border: 0; border-radius: 0.3rem;
+  background: var(--heading-2); color: var(--bg);
+  font: inherit; cursor: pointer;
+}
+.search-trigger:hover { background: var(--heading); }
+.search-key { color: var(--dim); }
+.search-key kbd { padding: 0.1em 0.5em; border: 1px solid var(--rule); border-radius: 0.3rem; background: var(--raised); }
+/* A touch screen has no / key to press. */
+@media (hover: none) and (pointer: coarse) { .search-key { display: none; } }
+@media print { .search-line, #search-dialog { display: none !important; } }
+
+#search-dialog {
+  box-sizing: border-box; width: min(90vw, 900px); max-width: none;
+  height: 90vh; height: 90dvh; max-height: none;
+  padding: 1rem 1.5rem; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--rule-soft); border-radius: 0.5rem;
+  background: var(--bg); color: var(--text);
+}
+#search-dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / 0.7); }
+.search-close {
+  display: block; margin: 0 0 0.5rem auto; padding: 0.4rem 0.6rem; border: 0;
+  background: none; color: var(--heading-2); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.search-close:hover { color: var(--heading); }
+.search-note:empty { display: none; }
+
+#search-dialog .pagefind-ui {
+  --pagefind-ui-scale: 1;
+  --pagefind-ui-primary: var(--heading);
+  --pagefind-ui-text: var(--text);
+  --pagefind-ui-background: var(--bg);
+  --pagefind-ui-border: var(--rule);
+  --pagefind-ui-tag: var(--raised);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0.3rem;
+  --pagefind-ui-font: var(--font-body);
+}
+/* At least 16px, or an iPhone zooms in on the box. */
+#search-dialog .pagefind-ui__search-input { padding-left: 1rem; background: var(--raised); color: var(--text); font-size: max(16px, 1.15rem); }
+#search-dialog .pagefind-ui__form::before { display: none; } /* the magnifying glass */
+#search-dialog .pagefind-ui__search-clear { border: 0; background: none; color: var(--dim); }
+#search-dialog .pagefind-ui__message { color: var(--dim); }
+#search-dialog .pagefind-ui__result { border-top: 1px solid var(--rule-soft); }
+#search-dialog mark { padding: 0 2px; border-radius: 2px; background: var(--hover-bg); color: var(--hover-text); font-weight: 700; }
+#search-dialog .pagefind-ui__button { border: 0; background: var(--heading-2); color: var(--bg); }
+
+@media (max-width: 48rem) {
+  #search-dialog { width: 100vw; height: 100vh; height: 100dvh; margin: 0; padding: 0.75rem 1rem; border: 0; border-radius: 0; }
+}

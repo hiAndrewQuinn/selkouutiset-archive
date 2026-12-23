@@ -51,9 +51,28 @@ Some days are **partially lost**: for 103 TV editions from 2016–2023, yle.fi n
 
 The `content` submodule carries the raw Yle HTML scrape as a nested submodule (`content/selkouutiset-scrape/`). `hugo.toml` excludes it with `ignoreFiles`, so only the cleaned pages are published.
 
+### 🔎 Search
+
+Press <kbd>/</kbd> on any page, or its **Search the archive** button. Finnish pages search the Finnish texts and English pages the English ones, whatever form a word is in. [Pagefind](https://pagefind.app/) makes the index after Hugo has built the site, so `hugo server` has no search: build the site to try it (below). Each edition is found once, on its own day, not on the days that repeat it.
+
+### 📍 Where the site lives
+
+At <https://finnish.andrew-quinn.me/selkouutiset-archive/>, beside the [Finnish tools page](https://finnish.andrew-quinn.me/). GitHub Pages gives a domain to one repository, and that one is [finbug.xyz](https://github.com/hiAndrewQuinn/finbug.xyz), so a deploy takes three steps ([`hugo.yaml`](.github/workflows/hugo.yaml)):
+
+1. build the site and put it in this repository's [`site` release](https://github.com/hiAndrewQuinn/selkouutiset-archive/releases/tag/site), as `site.tar.gz`;
+2. push an empty commit to finbug.xyz's `archive-updated` branch, whose workflow then publishes the tools page and that file together. The key for it is the secret `FINNISH_SITE_DEPLOY_KEY`, a deploy key that can write to finbug.xyz and nothing else;
+3. publish redirects at the old address, `hiandrewquinn.github.io/selkouutiset-archive/`: every page there sends its reader to the same page here ([`scripts/make-redirects.sh`](scripts/make-redirects.sh)).
+
+The same build, on your own machine:
+
+```bash
+scripts/build-site.sh /tmp/site/selkouutiset-archive
+python3 -m http.server -d /tmp/site   # http://localhost:8000/selkouutiset-archive/
+```
+
 ### 🔄 How the live site is kept current
 
-[`scripts/update.sh`](scripts/update.sh) runs periodically: it moves the `content` submodule to the newest cleaned commit and pushes, and GitHub Actions then builds and deploys the site. It takes a lock, checks free space, syncs with GitHub before it works and again before it pushes ([`lib/git-sync.sh`](lib/git-sync.sh), shared with selkouutiset-scrape-cleaned), and runs every network call under a timeout.
+[`scripts/update.sh`](scripts/update.sh) runs periodically: it moves the `content` submodule to the newest cleaned commit and pushes, and GitHub Actions then builds and deploys the site (above). It takes a lock, checks free space, syncs with GitHub before it works and again before it pushes ([`lib/git-sync.sh`](lib/git-sync.sh), shared with selkouutiset-scrape-cleaned), and runs every network call under a timeout.
 
 ### 🎴 Anki Flashcard Generation
 

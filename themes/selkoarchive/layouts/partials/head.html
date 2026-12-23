@@ -1,8 +1,8 @@
 <meta charset="utf-8">
 <!-- quinn:head -->
-<script src="{{ "quinn/" | relURL }}theme.js?v=47f07211"></script>
-<link rel="stylesheet" href="{{ "quinn/" | relURL }}quinn.css?v=47f07211">
-<script src="{{ "quinn/" | relURL }}analytics.js?v=47f07211" defer></script>
+<script src="{{ "quinn/" | relURL }}theme.js?v=f48d4b89"></script>
+<link rel="stylesheet" href="{{ "quinn/" | relURL }}quinn.css?v=f48d4b89">
+<script src="{{ "quinn/" | relURL }}analytics.js?v=f48d4b89" defer></script>
 <!-- /quinn:head -->
 <link rel="icon" href="https://andrew-quinn.me/favicon.ico">
 {{- $description := "Yle's daily news in easy Finnish, archived by date, with an English translation." }}
@@ -17,6 +17,9 @@
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" .Title site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
 {{ partialCached "head/js.html" . }}
+{{/* Press / to search: the index is made after Hugo, by scripts/build-site.sh. */}}
+<link rel="stylesheet" href="{{ "css/search.css" | relURL }}" data-search-css>
+<script src="{{ "js/search.js" | relURL }}" defer></script>
 {{/* taskusanakirja: hover a Finnish word for its meaning. Off until a reader
      turns it on with the switch in the header; a reader with the
      taskusanakirja browser extension gets the extension instead. The files

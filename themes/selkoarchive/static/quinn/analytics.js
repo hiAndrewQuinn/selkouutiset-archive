@@ -17,10 +17,14 @@
   const host = location.hostname.replace(/^www\./, "");
   if (!SITES.some((site) => host === site || host.endsWith(`.${site}`))) return; // a preview or a copy
 
+  /** Sites in a folder of another site's host. */
+  const IN_FOLDERS = ["finnish.andrew-quinn.me/selkouutiset-archive"];
+
   /** hiandrewquinn.github.io/resorter-web/ is a site of its own; so is each other host. */
   const siteOf = (url) => {
     const name = url.hostname.replace(/^www\./, "");
-    return name.endsWith(".github.io") ? `${name}/${url.pathname.split("/")[1]}` : name;
+    const folder = `${name}/${url.pathname.split("/")[1]}`;
+    return name.endsWith(".github.io") || IN_FOLDERS.includes(folder) ? folder : name;
   };
 
   const clean = (address) => {
@@ -32,9 +36,14 @@
     return url.href;
   };
 
+  const fileName = (url) => {
+    const last = url.pathname.split("/").pop();
+    try { return decodeURIComponent(last); } catch { return last; } // a stray %, as in /100%
+  };
+
   /** The event a click on a link stands for, if any. */
   const eventFor = (url) => {
-    const file = decodeURIComponent(url.pathname.split("/").pop());
+    const file = fileName(url);
     if (/^\/video\//.test(url.pathname) || /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname)) return ["video opened", {}];
     const release = /^\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\//.exec(url.pathname);
     if (url.hostname === "github.com" && release) return ["download", { file, repository: release[1], release: release[2] }];

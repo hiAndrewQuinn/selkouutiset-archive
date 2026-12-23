@@ -1,3 +1,7 @@
 <h1>{{ site.Title }}</h1>
 <p>Part of my <a href="https://finnish.andrew-quinn.me/">free software tools for Finnish learners</a>.</p>
 <p class="taskusanakirja-switch"><span data-taskusanakirja-switch></span></p>
+{{ partial "how-to-video.html" . }}
+{{/* The home page is one long list, so its search button has to be at the top;
+     the other pages have theirs at the foot (baseof.html), as andrew-quinn.me does. */}}
+{{ if .IsHome }}{{ partial "search-button.html" . }}{{ end }}

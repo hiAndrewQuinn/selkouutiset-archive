@@ -1,0 +1,25 @@
+#!/bin/sh
+# build-site.sh OUT: build the whole site into OUT, with its search index.
+#
+# The same build as the live site's (.github/workflows/hugo.yaml runs this).
+# Needs Hugo 0.123.0 extended (HUGO=path for another copy) and Node, for npx.
+# OUT is emptied of what an earlier build left there.
+set -eu
+
+PAGEFIND_VERSION=1.6.0
+HUGO="${HUGO:-hugo}"
+
+[ $# -eq 1 ] || { echo "usage: $0 OUT" >&2; exit 2; }
+case $1 in /*) out=$1 ;; *) out=$PWD/$1 ;; esac
+cd "$(dirname "$0")/.."
+
+if [ -e "$out" ] && [ ! -e "$out/sitemap.xml" ] && [ -n "$(ls -A "$out")" ]; then
+  echo "$0: $out is not empty and not a site built earlier; leaving it alone" >&2
+  exit 1
+fi
+rm -rf "$out"
+
+"$HUGO" --gc --minify --destination "$out"
+
+# The leftover button label under every photo is not worth finding.
+npx -y "pagefind@$PAGEFIND_VERSION" --site "$out" --exclude-selectors ".photo-viewer-label"

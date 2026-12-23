@@ -14,7 +14,12 @@
   </aside>
   {{ partial "repeat-notice.html" . }}
   {{ partial "day-nav.html" . }}
-  <article class="prose">
+  {{- /* Search (Pagefind) reads only what has data-pagefind-body: each edition once,
+     on its own day, and not the days that repeat it. */}}
+  {{- $e := partial "edition.html" . }}
+  {{- $title := "" }}
+  {{- with findRE `^\d{4}-\d{2}-\d{2}$` $e.day }}{{ $title = printf "Selkouutiset %s" ((time.AsTime (index . 0)).Format "2.1.2006") }}{{ end }}
+  <article class="prose"{{ if and $title (not $e.isRepeat) (not $e.isLost) }} data-pagefind-body data-pagefind-meta="title:{{ $title }}"{{ end }}>
     {{ partial "photo-captions.html" . }}
   </article>
   {{ partial "day-nav.html" . }}
