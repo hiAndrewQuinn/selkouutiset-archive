@@ -111,6 +111,19 @@ async function main() {
     assert.equal(await page.evaluate(() => window.readingSession), true);
     assert.equal(await page.locator('.reading-languages [aria-current="page"]').getAttribute("hreflang"), "fi");
 
+    await page.keyboard.press("e");
+    await toast(page, "E", "English");
+    await arrived(page, english);
+    await page.keyboard.press("r");
+    await toast(page, "R", "Side by side");
+    await arrived(page, bilingual);
+    await page.keyboard.press("r");
+    await toast(page, "R", "Rinnakkain");
+    assert.equal(page.url(), bilingual);
+    await page.keyboard.press("s");
+    await toast(page, "S", "Suomi");
+    await arrived(page, finnish);
+
     await page.keyboard.press("t");
     await toast(page, "T", "Sanakirja päälle");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "1");
@@ -126,15 +139,36 @@ async function main() {
     const input = page.locator("dialog[open] .pagefind-ui__search-input");
     await input.waitFor();
     await input.focus();
-    await page.keyboard.type("jkt");
-    assert.equal(await input.inputValue(), "jkt");
+    await page.keyboard.type("jkt rse");
+    assert.equal(await input.inputValue(), "jkt rse");
     assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "0");
     assert.equal(await page.locator("#shortcut-toast.is-visible kbd").filter({ hasText: /^T$/ }).count(), 0);
     await page.keyboard.press("Escape");
     await page.keyboard.press("/");
     await toast(page, "/", "Haku");
-    await page.locator("#shortcut-toast.is-visible").waitFor({ state: "hidden" });
-    console.log("HTMX navigation, history, loading, dictionary and shortcut toast checks passed");
+    const toastBox = page.locator("#shortcut-toast");
+    assert.equal(await toastBox.evaluate((node) => getComputedStyle(node).borderRadius), "0px");
+    const fade = await toastBox.evaluate((node) => new Promise((resolve) => {
+      const start = performance.now();
+      const observer = new MutationObserver(() => {
+        if (node.classList.contains("is-visible")) return;
+        observer.disconnect();
+        const styles = getComputedStyle(node);
+        resolve({
+          remaining: performance.now() - start,
+          transition: styles.transitionProperty,
+          duration: styles.transitionDuration,
+          key: node.querySelector("kbd").textContent,
+        });
+      });
+      observer.observe(node, { attributes: true, attributeFilter: ["class"] });
+    }));
+    assert.ok(fade.remaining < 1400, JSON.stringify(fade));
+    assert.equal(fade.transition, "opacity");
+    assert.equal(fade.duration, "0.15s");
+    assert.equal(fade.key, "/");
+    await page.waitForFunction(() => document.querySelector("#shortcut-toast kbd").textContent === "");
+    console.log("HTMX navigation, language shortcuts, dictionary and toast fade checks passed");
 
     const noJs = await browser.newPage({ javaScriptEnabled: false });
     await routeArchive(noJs);

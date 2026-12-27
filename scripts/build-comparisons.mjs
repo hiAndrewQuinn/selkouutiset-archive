@@ -122,6 +122,7 @@ for (const file of files) {
   for (const link of fiNodes.filter((node) => attr(node, "hreflang"))) {
     link.attrs = link.attrs.filter(({ name }) => name !== "aria-current");
   }
+  toggle.attrs = toggle.attrs.filter(({ name }) => name !== "aria-keyshortcuts");
   toggle.childNodes.length = 0;
   tree.insertText(toggle, "Yksi kieli");
   setAttr(original, "hidden", "");

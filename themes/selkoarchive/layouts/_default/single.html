@@ -7,11 +7,12 @@
   {{ range .AllTranslations }}
     {{ $langName := cond (eq .Language.Lang "fi") "Suomi" "English" }}
     {{ $langCode := or .Language.LanguageCode .Language.Lang }}
-    <a href="{{ .RelPermalink }}" hreflang="{{ $langCode }}" lang="{{ $langCode }}" hx-boost="true"{{ if eq .Language.Lang $.Language.Lang }} aria-current="page"{{ end }}>{{ $langName }}</a>
+    {{ $key := cond (eq .Language.Lang "fi") "S" "E" }}
+    <a href="{{ .RelPermalink }}" aria-keyshortcuts="{{ $key }}" hreflang="{{ $langCode }}" lang="{{ $langCode }}" hx-boost="true"{{ if eq .Language.Lang $.Language.Lang }} aria-current="page"{{ end }}>{{ $langName }} <kbd aria-hidden="true">{{ $key }}</kbd></a>
   {{ end }}
   {{ with $other }}
     {{- $finnishPath := cond $fi $.RelPermalink .RelPermalink }}
-    <a class="compare-toggle" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }}</a>
+    <a class="compare-toggle" aria-keyshortcuts="R" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }} <kbd aria-hidden="true">R</kbd></a>
   {{ end }}
   </nav>
   <span class="anki-links">
