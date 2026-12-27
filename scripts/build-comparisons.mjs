@@ -119,6 +119,9 @@ for (const file of files) {
   const compareUrl = new URL("compare/", fiUrl).href;
   setAttr(main, "data-page-url", compareUrl);
   setAttr(toggle, "href", new URL(fiUrl).pathname);
+  for (const link of fiNodes.filter((node) => attr(node, "hreflang"))) {
+    link.attrs = link.attrs.filter(({ name }) => name !== "aria-current");
+  }
   toggle.childNodes.length = 0;
   tree.insertText(toggle, "Yksi kieli");
   setAttr(original, "hidden", "");

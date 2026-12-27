@@ -1,19 +1,20 @@
 {{ define "main" }}
   {{- $other := index .Translations 0 }}
   <aside>
-  Languages:
+  <nav class="reading-languages" aria-label="Languages">
+  <span>Languages:</span>
   {{ range .AllTranslations }}
     {{ $langName := or .Language.LanguageName .Language.Lang }}
     {{ $langCode := or .Language.LanguageCode .Language.Lang }}
-    <a href="{{ .RelPermalink }}" hreflang="{{ $langCode }}" hx-boost="true">[{{ $langName }}]</a>
+    <a href="{{ .RelPermalink }}" hreflang="{{ $langCode }}" hx-boost="true"{{ if eq .Language.Lang $.Language.Lang }} aria-current="page"{{ end }}>{{ $langName }}</a>
   {{ end }}
   {{ with $other }}
     {{- $fi := eq $.Language.Lang "fi" }}
     {{- $finnishPath := cond $fi $.RelPermalink .RelPermalink }}
     <a class="compare-toggle" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }}</a>
   {{ end }}
+  </nav>
   <span class="anki-links">
-    <br>
     Generate Anki Cards:
     <a href="#" onclick="generateAnkiCards('sentence'); return false;" title="Generate flashcards for each sentence">[sentence]</a>
     <a href="#" onclick="generateAnkiCards('paragraph'); return false;" title="Generate flashcards for each paragraph">[paragraph]</a>

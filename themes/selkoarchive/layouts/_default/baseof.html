@@ -8,8 +8,11 @@
   <header>
     {{ partial "header.html" . }}
   </header>
+  <div id="reading-progress" x-data="readingProgress" aria-hidden="true">
+    <div class="reading-progress-bar" x-cloak x-show="busy" x-transition.opacity.duration.120ms></div>
+  </div>
   <main id="reading-page" lang="{{ .Language.Lang }}" hx-history-elt
-    hx-target:inherited="#reading-page" hx-select:inherited="#reading-page"
+    hx-indicator:inherited="#reading-progress" hx-target:inherited="#reading-page" hx-select:inherited="#reading-page"
     hx-swap:inherited="outerSync show:top" data-page-url="{{ .Permalink }}"
     data-rss-url="{{ "index.xml" | relLangURL }}">
     {{ block "main" . }}{{ end }}

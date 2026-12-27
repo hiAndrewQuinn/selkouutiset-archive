@@ -60,8 +60,22 @@ async function main() {
 
     const open = page.getByRole("link", { name: "Side by side" });
     assert.equal(await open.getAttribute("href"), new URL(bilingual).pathname);
+    const progress = page.locator(".reading-progress-bar");
+    assert.equal(await progress.isVisible(), false);
+    let releaseResponse;
+    const delayed = new Promise((resolve) => { releaseResponse = resolve; });
+    await page.route(bilingual, async (route) => {
+      await delayed;
+      await route.fallback();
+    }, { times: 1 });
     await open.click();
+    try {
+      await progress.waitFor();
+    } finally {
+      releaseResponse();
+    }
     await arrived(page, bilingual);
+    await progress.waitFor({ state: "hidden" });
     await compare(page);
     assert.equal(await page.evaluate(() => window.readingSession), true);
 
@@ -83,6 +97,7 @@ async function main() {
     await page.locator('aside a[hreflang="fi"]').click();
     await arrived(page, finnish);
     assert.equal(await page.evaluate(() => window.readingSession), true);
+    assert.equal(await page.locator('.reading-languages [aria-current="page"]').getAttribute("hreflang"), "fi");
 
     await page.keyboard.press("t");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "1");
@@ -98,7 +113,7 @@ async function main() {
     await page.keyboard.type("jkt");
     assert.equal(await input.inputValue(), "jkt");
     assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "0");
-    console.log("HTMX day, language and comparison navigation, history, and dictionary passed");
+    console.log("HTMX day, language and comparison navigation, history, Alpine loading feedback, and dictionary passed");
 
     const noJs = await browser.newPage({ javaScriptEnabled: false });
     await routeArchive(noJs);
@@ -106,6 +121,7 @@ async function main() {
     await noJs.getByRole("link", { name: "Side by side" }).click();
     await noJs.waitForURL(bilingual);
     await compare(noJs);
+    assert.equal(await noJs.locator(".reading-progress-bar").isVisible(), false);
     await noJs.getByRole("link", { name: "Yksi kieli" }).click();
     await noJs.waitForURL(finnish);
     const next = noJs.locator('.day-nav a[rel="next"]').first();
