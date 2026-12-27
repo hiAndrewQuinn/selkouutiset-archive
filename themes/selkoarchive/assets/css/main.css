@@ -1,22 +1,69 @@
 /* The archive's own rules. Colours, fonts, themes and plain HTML come from
    static/quinn/quinn.css, which is generated. */
 
-aside {
-  margin: 1em 0;
-  padding: 0.75em;
-  background-color: var(--antiflash-white);
-  border-left: 3px solid var(--copper);
-  font-size: 0.9em;
+/* Keep the Quinn type and palette. The archive adds rules and spacing for
+   its reading controls, notices and bilingual columns. */
+body:has(#bilingual-article) {
+  max-inline-size: 68rem;
 }
 
-aside a {
-  margin-right: 0.5em;
+.archive-header {
+  padding-block: 0.3rem 0.85rem;
+  border-block-end: 1px solid var(--rule-soft);
+  margin-block-end: 1.4rem;
 }
 
-/* --- Repeat days (no new edition published that day) --- */
+.archive-header h1 {
+  margin-block: 0.7em 0.25em;
+}
+
+.archive-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+.archive-title:hover {
+  text-decoration: underline dotted;
+}
+
+.archive-intro {
+  color: var(--dim);
+  margin-block-end: 0.65rem;
+}
+
+.archive-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+}
+
+.archive-header .search-line {
+  margin-block: 0.75rem 0;
+}
+
+.archive-footer {
+  border-block-start: 1px solid var(--rule-soft);
+  padding-block-start: 0.75rem;
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+#reading-page > .prose:not([hidden]) {
+  max-inline-size: 43rem;
+  margin-inline: auto;
+}
+
+#reading-page > .prose > :is(h1, h2, h3):first-child {
+  margin-block-start: 1.2rem;
+}
+
 aside.repeat-notice {
-  border-left-color: var(--bistre);
-  font-style: italic;
+  margin: 1rem 0;
+  padding: 0.4rem 0.85rem;
+  border-inline-start: 2px solid var(--heading-2);
+  color: var(--dim);
+  font-size: 0.9em;
 }
 
 .repeat, .repeat a {
@@ -40,10 +87,6 @@ aside.repeat-notice {
 
 /* --- Photo lines (see partials/photo-captions.html) ---
    Set photo captions apart from the article text. */
-:root {
-  --photo-note: var(--dim);
-}
-
 .photo-caption {
   margin: 0.2em 0 1.4em;
   padding-left: 0.75em;
@@ -51,7 +94,7 @@ aside.repeat-notice {
   font-size: 0.85em;
   font-style: italic;
   line-height: 1.4;
-  color: var(--photo-note);
+  color: var(--dim);
 }
 
 @media screen and (max-width: 767px) {
@@ -74,44 +117,50 @@ ol.photo-caption li {
 .day-nav {
   display: flex;
   justify-content: space-between;
-  gap: 1em;
-  margin: 1em 0;
+  align-items: start;
+  gap: 1rem;
+  margin: 1.2rem 0;
+  padding-block: 0.55rem;
+  border-block: 1px solid var(--rule-soft);
 }
 
 .day-nav a {
-  display: flex;
-  flex-direction: column;
-  padding: 0.4em 0.75em;
-  border: 1px solid var(--copper);
-  border-radius: 4px;
+  display: grid;
+  padding: 0.25rem 0.35rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.35;
   text-decoration: none;
-  line-height: 1.3;
 }
 
-.day-nav a:hover,
-.day-nav a:focus-visible {
-  background-color: var(--antiflash-white);
+.day-nav a:hover .day-nav-dir,
+.day-nav a:focus-visible .day-nav-dir {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
 }
 
 .day-nav-next {
-  margin-left: auto;
-  text-align: right;
-}
-
-.day-nav kbd {
-  display: inline-block;
-  margin-inline: 0.2em;
-  padding-inline: 0.3em;
-  border: 1px solid currentColor;
-  border-radius: 0.25em;
-  font-size: 0.75em;
-  line-height: 1.2;
+  margin-inline-start: auto;
+  text-align: end;
 }
 
 .day-nav-date {
-  font-size: 0.8em;
-  font-weight: normal;
-  color: var(--photo-note);
+  font: 0.78rem/1.35 var(--font-mono);
+  color: var(--dim);
+}
+
+.day-nav kbd,
+#shortcut-toast kbd {
+  display: inline-block;
+  padding-inline: 0.3em;
+  border: 1px solid var(--rule-soft);
+  border-radius: 0.2em;
+  color: var(--dim);
+  font: 0.77rem/1.45 var(--font-mono);
+}
+
+.day-nav kbd {
+  margin-inline: 0.2em;
 }
 
 /* --- The list of days --- */
@@ -126,7 +175,8 @@ ol.photo-caption li {
 
 /* --- How the dictionary works (see partials/how-to-video.html) ---
    A small square: the page around it stays in sight, also on a phone. */
-.how-to { margin: 0.5em 0 1em; }
+.how-to { margin: 0; font-size: 0.9rem; }
+.how-to[open] { flex-basis: 100%; }
 .how-to summary { width: fit-content; color: var(--link); cursor: pointer; }
 .how-to video {
   display: block;
@@ -139,37 +189,44 @@ ol.photo-caption li {
 .how-to p { max-width: 20rem; margin: 0; color: var(--dim); font-size: 0.85em; }
 @media print { .how-to { display: none; } }
 
-.reading-languages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+.reading-controls {
+  padding-block: 0.15rem 0.7rem;
+  border-block-end: 1px solid var(--rule-soft);
 }
 
-.reading-languages a {
-  margin: 0;
-  padding: 0.15rem 0.55rem;
-  border: 1px solid var(--rule-soft);
-  border-radius: 0.4rem;
-  background: var(--bg);
-  color: var(--text);
-  text-decoration: none;
+.reading-languages,
+.anki-links {
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.9rem;
+  row-gap: 0.2rem;
+}
+
+.reading-languages {
+  display: flex;
+}
+
+.reading-control-label {
+  min-inline-size: 5.5ch;
+  color: var(--dim);
+  font: 0.77rem/1.3 var(--font-mono);
 }
 
 .reading-languages a[aria-current="page"] {
-  border-color: var(--link);
-  background: var(--hover-bg);
+  color: var(--heading);
+  font-weight: 700;
+  text-decoration: underline solid;
 }
 
-.reading-languages a:hover,
-.reading-languages a:focus-visible,
 .reading-languages .compare-toggle {
-  border-color: var(--link);
+  border-inline-start: 1px solid var(--rule-soft);
+  padding-inline-start: 0.9rem;
 }
 
 .anki-links {
-  display: block;
-  margin-block-start: 0.55rem;
+  display: flex;
+  margin-block-start: 0.4rem;
+  font-size: 0.84rem;
 }
 
 #reading-progress {
@@ -229,13 +286,31 @@ html:not(.reading-tools-ready) .day-nav kbd {
 }
 
 .compare-header {
-  padding-block: 0.5em;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block: 0.55em;
+  background: var(--bg);
   color: var(--heading);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
 }
 
 .compare-cell {
   min-width: 0;
   overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.compare-cell h1 {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  margin-block-start: 0.9em;
+}
+
+@media (max-width: 40rem) {
+  .compare-cell h1 { font-size: clamp(1.2rem, 3.8vw, 1.6rem); }
+  .compare-cell h2 { font-size: clamp(1.05rem, 3.3vw, 1.4rem); }
+  .reading-languages .compare-toggle { padding-inline-start: 0.55rem; }
 }
 
 .compare-cell img {
@@ -245,4 +320,33 @@ html:not(.reading-tools-ready) .day-nav kbd {
 
 .compare-cell pre {
   overflow-x: auto;
+}
+
+#shortcut-toast {
+  position: fixed;
+  inset-inline: 1rem;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2rem);
+  margin-inline: auto;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#shortcut-toast.is-visible {
+  opacity: 1;
+}
+
+@media print {
+  #shortcut-toast { display: none; }
 }

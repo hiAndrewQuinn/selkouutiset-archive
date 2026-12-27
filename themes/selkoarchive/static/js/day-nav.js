@@ -14,5 +14,8 @@ document.addEventListener("keydown", (event) => {
   if (!link) return;
 
   event.preventDefault();
+  document.dispatchEvent(new CustomEvent("archive:shortcut", {
+    detail: { key, action: key === "J" ? "previous" : "next" },
+  }));
   link.click();
 });

@@ -6,11 +6,22 @@ const script = fs.readFileSync(process.argv[2], "utf8");
 
 function press(key, { event = {}, target = {}, dialog = false, missing = "" } = {}) {
   const clicks = [];
+  const toasts = [];
   let prevented = false;
   let keydown;
 
   vm.runInNewContext(script, {
+    CustomEvent: class {
+      constructor(type, options) {
+        this.type = type;
+        this.detail = options.detail;
+      }
+    },
     document: {
+      dispatchEvent(event) {
+        assert.equal(event.type, "archive:shortcut");
+        toasts.push(event.detail.key);
+      },
       addEventListener(type, handler) {
         assert.equal(type, "keydown");
         keydown = handler;
@@ -24,13 +35,13 @@ function press(key, { event = {}, target = {}, dialog = false, missing = "" } = 
     },
   });
   keydown({ key, composedPath: () => [target], preventDefault: () => { prevented = true; }, ...event });
-  return { clicks, prevented };
+  return { clicks, toasts, prevented };
 }
 
-assert.deepEqual(press("j"), { clicks: ["J"], prevented: true });
-assert.deepEqual(press("K"), { clicks: ["K"], prevented: true });
+assert.deepEqual(press("j"), { clicks: ["J"], toasts: ["J"], prevented: true });
+assert.deepEqual(press("K"), { clicks: ["K"], toasts: ["K"], prevented: true });
 
-const ignored = { clicks: [], prevented: false };
+const ignored = { clicks: [], toasts: [], prevented: false };
 for (const flag of ["ctrlKey", "metaKey", "altKey", "defaultPrevented", "isComposing", "repeat"]) {
   assert.deepEqual(press("k", { event: { [flag]: true } }), ignored, flag);
 }

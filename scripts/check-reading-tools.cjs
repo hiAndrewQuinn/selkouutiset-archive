@@ -46,6 +46,15 @@ async function compare(page) {
   assert.equal(await section.locator("[id]").count(), 0);
 }
 
+async function toast(page, key, label) {
+  const toast = page.locator("#shortcut-toast.is-visible");
+  await toast.waitFor();
+  assert.equal(await toast.locator("kbd").innerText(), key);
+  assert.equal(await toast.locator("span").innerText(), label);
+  const position = await toast.boundingBox();
+  assert.ok(position.y + position.height <= page.viewportSize().height);
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", headless: true });
   const finnish = archive + "2024/05/11/";
@@ -76,6 +85,7 @@ async function main() {
     }
     await arrived(page, bilingual);
     await progress.waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#shortcut-toast.is-visible").count(), 0);
     await compare(page);
     assert.equal(await page.evaluate(() => window.readingSession), true);
 
@@ -91,8 +101,10 @@ async function main() {
     const previous = page.locator('.day-nav a[aria-keyshortcuts="J"]').first();
     const prevUrl = new URL(await previous.getAttribute("href"), origin).href;
     await page.keyboard.press("j");
+    await toast(page, "J", "Previous day");
     await arrived(page, prevUrl);
     await page.keyboard.press("k");
+    await toast(page, "K", "Next day");
     await arrived(page, english);
     await page.locator('aside a[hreflang="fi"]').click();
     await arrived(page, finnish);
@@ -100,20 +112,29 @@ async function main() {
     assert.equal(await page.locator('.reading-languages [aria-current="page"]').getAttribute("hreflang"), "fi");
 
     await page.keyboard.press("t");
+    await toast(page, "T", "Sanakirja päälle");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "1");
     await page.getByRole("link", { name: "Rinnakkain" }).click();
     await arrived(page, bilingual);
     assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "1");
     await page.keyboard.press("T");
+    await toast(page, "T", "Sanakirja pois päältä");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "0");
     await page.keyboard.press("Control+k");
+    await toast(page, "Ctrl+K", "Haku");
+    assert.equal(await page.locator("dialog[open] #shortcut-toast").count(), 1);
     const input = page.locator("dialog[open] .pagefind-ui__search-input");
     await input.waitFor();
     await input.focus();
     await page.keyboard.type("jkt");
     assert.equal(await input.inputValue(), "jkt");
     assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "0");
-    console.log("HTMX day, language and comparison navigation, history, Alpine loading feedback, and dictionary passed");
+    assert.equal(await page.locator("#shortcut-toast.is-visible kbd").filter({ hasText: /^T$/ }).count(), 0);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("/");
+    await toast(page, "/", "Haku");
+    await page.locator("#shortcut-toast.is-visible").waitFor({ state: "hidden" });
+    console.log("HTMX navigation, history, loading, dictionary and shortcut toast checks passed");
 
     const noJs = await browser.newPage({ javaScriptEnabled: false });
     await routeArchive(noJs);
@@ -122,6 +143,7 @@ async function main() {
     await noJs.waitForURL(bilingual);
     await compare(noJs);
     assert.equal(await noJs.locator(".reading-progress-bar").isVisible(), false);
+    assert.equal(await noJs.locator("#shortcut-toast.is-visible").count(), 0);
     await noJs.getByRole("link", { name: "Yksi kieli" }).click();
     await noJs.waitForURL(finnish);
     const next = noJs.locator('.day-nav a[rel="next"]').first();
