@@ -21,5 +21,4 @@ rm -rf "$out"
 
 "$HUGO" --gc --minify --destination "$out"
 
-# The leftover button label under every photo is not worth finding.
-npx -y "pagefind@$PAGEFIND_VERSION" --site "$out" --exclude-selectors ".photo-viewer-label"
+npx -y "pagefind@$PAGEFIND_VERSION" --site "$out"
