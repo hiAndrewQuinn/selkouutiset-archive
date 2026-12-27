@@ -150,7 +150,7 @@ ol.photo-caption li {
 }
 
 .day-nav kbd,
-#shortcut-toast kbd {
+.reading-languages kbd {
   display: inline-block;
   padding-inline: 0.3em;
   border: 1px solid var(--rule-soft);
@@ -159,7 +159,8 @@ ol.photo-caption li {
   font: 0.77rem/1.45 var(--font-mono);
 }
 
-.day-nav kbd {
+.day-nav kbd,
+.reading-languages kbd {
   margin-inline: 0.2em;
 }
 
@@ -257,7 +258,8 @@ ol.photo-caption li {
 
 html:not(.reading-tools-ready) .anki-links,
 html:not(.reading-tools-ready) .search-line,
-html:not(.reading-tools-ready) .day-nav kbd {
+html:not(.reading-tools-ready) .day-nav kbd,
+html:not(.reading-tools-ready) .reading-languages kbd {
   display: none;
 }
 
@@ -334,17 +336,30 @@ html:not(.reading-tools-ready) .day-nav kbd {
   max-inline-size: calc(100% - 2rem);
   margin-inline: auto;
   padding: 0.45rem 0.75rem;
-  border: 1px solid var(--rule);
-  border-radius: 0.3rem;
-  background: var(--raised);
+  border: 1px solid var(--rule-soft);
+  border-inline-start: 2px solid var(--link);
+  background: var(--bg);
   color: var(--text);
   font-size: 0.85rem;
   opacity: 0;
   pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+
+#shortcut-toast kbd {
+  padding-inline-end: 0.6em;
+  border-inline-end: 1px solid var(--rule-soft);
+  color: var(--heading);
+  font: 0.77rem/1.45 var(--font-mono);
 }
 
 #shortcut-toast.is-visible {
   opacity: 1;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #shortcut-toast { transition: none; }
 }
 
 @media print {
