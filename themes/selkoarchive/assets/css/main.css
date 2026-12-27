@@ -138,3 +138,52 @@ ol.photo-caption li {
 }
 .how-to p { max-width: 20rem; margin: 0; color: var(--dim); font-size: 0.85em; }
 @media print { .how-to { display: none; } }
+
+.compare-toggle {
+  font: inherit;
+  color: var(--link);
+  background: var(--bg);
+  border: 1px solid currentColor;
+  border-radius: 0.25em;
+  cursor: pointer;
+}
+
+.compare-toggle[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+
+.compare-status {
+  margin-inline-start: 0.5em;
+}
+
+#bilingual-article {
+  max-width: 82rem;
+  margin-inline: auto;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(0.65rem, 3vw, 2rem);
+  border-block-end: 1px solid var(--rule-soft);
+}
+
+.compare-header {
+  padding-block: 0.5em;
+  color: var(--heading);
+}
+
+.compare-cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compare-cell img {
+  max-width: 100%;
+  height: auto;
+}
+
+.compare-cell pre {
+  overflow-x: auto;
+}

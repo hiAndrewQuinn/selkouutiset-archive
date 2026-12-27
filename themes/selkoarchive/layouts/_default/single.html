@@ -1,10 +1,19 @@
 {{ define "main" }}
+  {{- $other := index .Translations 0 }}
   <aside>
   Languages:
   {{ range .AllTranslations }}
     {{ $langName := or .Language.LanguageName .Language.Lang }}
     {{ $langCode := or .Language.LanguageCode .Language.Lang }}
     <a href="{{ .RelPermalink }}" hreflang="{{ $langCode }}">[{{ $langName }}]</a>
+  {{ end }}
+  {{ with $other }}
+    {{- $fi := eq $.Language.Lang "fi" }}
+    <button type="button" class="compare-toggle" aria-pressed="false" aria-controls="bilingual-article"
+      data-translation="{{ .RelPermalink }}" data-translation-lang="{{ .Language.Lang }}"
+      data-loading="{{ cond $fi "Ladataan käännöstä…" "Loading translation…" }}"
+      data-error="{{ cond $fi "Käännöstä ei voitu ladata. Yritä uudelleen." "Could not load the translation. Try again." }}" hidden>{{ cond $fi "Rinnakkain" "Side by side" }}</button>
+    <span class="compare-status" role="status"></span>
   {{ end }}
   <br>
   Generate Anki Cards:
@@ -25,6 +34,10 @@
   <article class="prose"{{ if and $e.day (not $e.isRepeat) (not $e.isLost) }} data-pagefind-body data-pagefind-meta="title:{{ partial "page-title.html" . }}"{{ end }}>
     {{ partial "photo-captions.html" . }}
   </article>
+  {{ if $other }}
+    <section id="bilingual-article" aria-label="{{ cond (eq .Language.Lang "fi") "Suomi ja englanti rinnakkain" "Finnish and English side by side" }}" hidden></section>
+    <script src="{{ "js/bilingual.js" | relURL }}" defer></script>
+  {{ end }}
   {{ partial "day-nav.html" . }}
   <script src="{{ "js/anki-generator.js" | relURL }}"></script>
   <script src="{{ "js/day-nav.js" | relURL }}" defer></script>
