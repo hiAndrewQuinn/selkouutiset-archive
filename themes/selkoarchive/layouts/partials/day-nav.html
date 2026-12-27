@@ -12,7 +12,7 @@ page's language and name the target day.
 {{- $next := index $order.next .RelPermalink }}
 {{- $fi := eq .Language.Lang "fi" }}
 {{- if or $prev $next }}
-<nav class="day-nav" aria-label="{{ cond $fi "Päivät" "Days" }}">
+<nav class="day-nav" data-tsk="off" aria-label="{{ cond $fi "Päivät" "Days" }}">
   {{- with $prev }}
   <a class="day-nav-prev" href="{{ .RelPermalink }}" rel="prev" aria-keyshortcuts="J" hx-boost="true">
     <span class="day-nav-dir">← {{ cond $fi "Edellinen" "Previous" }} <kbd aria-hidden="true">J</kbd></span>

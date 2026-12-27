@@ -109,6 +109,9 @@
     if (dialog?.open) return;
     event.preventDefault();
     open();
+    document.dispatchEvent(new CustomEvent("archive:shortcut", {
+      detail: { key: ctrlK ? "Ctrl+K" : "/", action: "search" },
+    }));
   });
   document.addEventListener("click", (event) => {
     if (event.target.closest?.(".search-trigger")) open();

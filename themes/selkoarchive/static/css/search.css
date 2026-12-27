@@ -2,11 +2,16 @@
    from quinn.css, so the dialog follows Day, Night and Lights out. */
 .search-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .search-trigger {
-  padding: 0.5rem 1rem; border: 0; border-radius: 0.3rem;
-  background: var(--heading-2); color: var(--bg);
-  font: inherit; cursor: pointer;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
 }
-.search-trigger:hover { background: var(--heading); }
+.search-trigger:hover { background: var(--hover-bg); color: var(--hover-text); }
 .search-key { color: var(--dim); }
 .search-key kbd { padding: 0.1em 0.5em; border: 1px solid var(--rule); border-radius: 0.3rem; background: var(--raised); }
 /* A touch screen has no / key to press. */

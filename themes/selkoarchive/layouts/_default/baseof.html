@@ -5,7 +5,7 @@
 </head>
 <body>
   {{ partial "site-bar.html" . }}
-  <header>
+  <header class="archive-header" data-tsk="off">
     {{ partial "header.html" . }}
   </header>
   <div id="reading-progress" x-data="readingProgress" aria-hidden="true">
@@ -14,13 +14,16 @@
   <main id="reading-page" lang="{{ .Language.Lang }}" hx-history-elt
     hx-indicator:inherited="#reading-progress" hx-target:inherited="#reading-page" hx-select:inherited="#reading-page"
     hx-swap:inherited="outerSync show:top" data-page-url="{{ .Permalink }}"
-    data-rss-url="{{ "index.xml" | relLangURL }}">
+    data-rss-url="{{ "index.xml" | relLangURL }}" data-home-url="{{ site.Home.RelPermalink }}">
     {{ block "main" . }}{{ end }}
   </main>
   {{ if not .IsHome }}{{ partial "search-button.html" . }}{{ end }}
-  <footer>
+  <footer class="archive-footer" data-tsk="off">
     {{ partial "footer.html" . }}
   </footer>
   {{ partial "site-foot.html" . }}
+  <div id="shortcut-toast" role="status" aria-atomic="true" data-tsk="off">
+    <kbd></kbd><span></span>
+  </div>
 </body>
 </html>
