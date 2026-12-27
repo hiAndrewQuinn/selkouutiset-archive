@@ -35,6 +35,13 @@ for day, (text, image_count) in articles.items():
     require(f'/selkouutiset-archive/{day}/' in page, f"{day}: archive base path changed")
     require('rel=prev' in page and 'rel=next' in page, f"{day}: day navigation is missing")
     require('hreflang=fi' in page and 'hreflang=en' in page, f"{day}: language links are missing")
+    for direction, key in (("prev", "J"), ("next", "K")):
+        links = re.findall(rf'<a[^>]*\brel={direction}\b[^>]*>(.*?)</a>', page, re.S)
+        require(len(links) == 2, f"{day}: expected {direction} links above and below the article")
+        require(page.count(f"aria-keyshortcuts={key}") == 2 and
+                all(re.search(rf"<kbd\b[^>]*>{key}</kbd>", link) for link in links),
+                f"{day}: missing {key} shortcut in the {direction} links")
+    require("js/day-nav.js" in page, f"{day}: missing day-navigation script")
     require("anki-generator.js" in page, f"{day}: Anki generator is missing")
 
 for day, notice in [
