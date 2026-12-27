@@ -139,11 +139,59 @@ ol.photo-caption li {
 .how-to p { max-width: 20rem; margin: 0; color: var(--dim); font-size: 0.85em; }
 @media print { .how-to { display: none; } }
 
-aside .compare-toggle {
-  display: inline-block;
-  padding-inline: 0.4em;
-  border: 1px solid currentColor;
-  border-radius: 0.25em;
+.reading-languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.reading-languages a {
+  margin: 0;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--rule-soft);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.reading-languages a[aria-current="page"] {
+  border-color: var(--link);
+  background: var(--hover-bg);
+}
+
+.reading-languages a:hover,
+.reading-languages a:focus-visible,
+.reading-languages .compare-toggle {
+  border-color: var(--link);
+}
+
+.anki-links {
+  display: block;
+  margin-block-start: 0.55rem;
+}
+
+#reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.reading-progress-bar {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--copper) 20% 80%, transparent);
+}
+
+.reading-progress-bar[x-cloak] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress-bar {
+    transition-duration: 0ms !important;
+  }
 }
 
 .htmx-request {
