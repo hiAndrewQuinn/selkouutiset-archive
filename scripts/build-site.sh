@@ -21,4 +21,9 @@ rm -rf "$out"
 
 "$HUGO" --gc --minify --destination "$out"
 
+npm ci --ignore-scripts --no-audit --no-fund
+cp node_modules/htmx.org/dist/htmx.min.js "$out/js/htmx-4.0.2.min.js"
+cp node_modules/htmx.org/LICENSE "$out/js/htmx-LICENSE.txt"
+node scripts/build-comparisons.mjs "$out"
+
 npx -y "pagefind@$PAGEFIND_VERSION" --site "$out"

@@ -1,0 +1,8 @@
+{
+  "name": "selkouutiset-archive",
+  "private": true,
+  "dependencies": {
+    "htmx.org": "4.0.2",
+    "parse5": "8.1.1"
+  }
+}
