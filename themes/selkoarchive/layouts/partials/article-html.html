@@ -9,7 +9,7 @@
   {{- $url := index . 1 -}}
   {{- $markdown = replace $markdown (index . 0) (replace (index . 0) $url (replaceRE "[ \t]+" "" $url)) -}}
 {{- end -}}
-{{- range findRESubmatch `(?m)^!\[\]\((https://img\.img-cdn\.yle\.fi/[^)\n]+/(13-3-[0-9]+))\)` $markdown -}}
+{{- range findRESubmatch `(?m)^!\[\]\((https://(?:img\.img-cdn|images\.cdn)\.yle\.fi/[^)\n]+/((?:13-3-|39-)[0-9a-f]+))\)` $markdown -}}
   {{- $image := . -}}
   {{- with index site.Data.photo_alt (index $image 2) -}}
     {{- with index . $.Language.Lang -}}
@@ -18,9 +18,9 @@
   {{- end -}}
 {{- end -}}
 {{- if eq .Language.Lang "en" -}}
-  {{- $markdown = replace $markdown "Russia launched a submarine missile from the Viennese Sea." "Russia launched a submarine missile from the White Sea." -}}
-  {{- $markdown = replace $markdown "Kokoumus, SDP and Perusfinomaks all want" "The National Coalition Party, the SDP and the Finns Party all want" -}}
-  {{- $markdown = replace $markdown "the osprey and the Lapland owl" "the osprey and the great grey owl" -}}
+  {{- range $original, $corrected := site.Data.english_corrections -}}
+    {{- $markdown = replace $markdown $original $corrected -}}
+  {{- end -}}
 {{- end -}}
 {{- $html := "" -}}
 {{- if eq $markdown $raw -}}

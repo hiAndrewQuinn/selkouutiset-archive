@@ -2,7 +2,9 @@
 
 import re
 import sys
+import tomllib
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 site = Path(sys.argv[1])
@@ -49,15 +51,60 @@ require(sum(1 for _ in site.rglob("*.html")) >= 9000, "archive has fewer than 9,
 require(not any(site.rglob("_request.fi.en.json")), "translation requests were published")
 require(not any(site.rglob("_response.fi.en.json")), "translation responses were published")
 
-for day, alt in [
-    ("en/2016/12/18", "A red Christmas ornament on a snowy fir branch."),
-    ("2018/10/19", "Rivi teollisuuspesukoneita."),
-]:
-    page = read(f"{day}/index.html")
-    require(f'alt="{alt}"' in page, f"{day}: missing photo description")
-    require("class=photo-caption" in page, f"{day}: photo captions are missing")
-    require("Open image viewer" not in page and "Avaa kuvien katselu" not in page,
-            f"{day}: leftover photo viewer label")
-require("the great grey owl" in read("en/2023/05/09/index.html"), "owl name translation regressed")
+class Images(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.alts = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            image = dict(attrs)
+            if src := image.get("src"):
+                self.alts[src.rsplit("/", 1)[-1]] = image.get("alt")
+
+
+photo_days = {
+    "13-3-6047901": "2016/12/18",
+    "13-3-5286980": "2018/10/19",
+    "13-3-5573014": "2018/09/16",
+    "13-3-9977056": "2017/12/14",
+    "13-3-6603009": "2018/12/19",
+    "13-3-5720152": "2017/07/02",
+    "39-119671665491c7602c1a": "2023/11/06",
+    "39-418259598093d3a3688": "2024/06/16",
+}
+with (Path(__file__).resolve().parents[1] / "data/photo_alt.toml").open("rb") as file:
+    descriptions = tomllib.load(file)
+require(photo_days.keys() == descriptions.keys(), "each photo description needs a CI fixture")
+for image_id, day in photo_days.items():
+    for lang, prefix in (("fi", ""), ("en", "en/")):
+        path = f"{prefix}{day}/index.html"
+        page = read(path)
+        images = Images()
+        images.feed(page)
+        expected = descriptions[image_id].get(lang)
+        require(expected and images.alts.get(image_id) == expected,
+                f"{path}: missing photo description for {image_id}")
+        require("Open image viewer" not in page and "Avaa kuvien katselu" not in page,
+                f"{path}: leftover photo viewer label")
+require("class=photo-caption" in read("2018/10/19/index.html"), "photo captions are missing")
+
+for day, corrected_phrases in {
+    "2023/05/09": ("the great grey owl",),
+    "2023/11/06": (
+        "45,000 children were born in Finland",
+        'id=day-of-swedishness>Swedish Day</h2>',
+        "Yle Nyheter på lätt svenska",
+    ),
+    "2024/06/16": (
+        "Jacqueline Kennedy",
+        'id=the-birth-of-the-poppy>The birth of Unikko</h2>',
+        'id=poppy-everywhere>Unikko everywhere</h2>',
+        "She was so influential that her life inspired a film and an opera.",
+    ),
+}.items():
+    page = read(f"en/{day}/index.html")
+    for phrase in corrected_phrases:
+        require(phrase in page, f"en/{day}: missing corrected wording {phrase!r}")
 
 print("Archive smoke tests passed")
