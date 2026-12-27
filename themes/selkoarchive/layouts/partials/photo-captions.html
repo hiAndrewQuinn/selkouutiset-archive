@@ -40,7 +40,7 @@ the Anki card generator, which reads paragraphs, sees the page as before.
 
 @example: {{ partial "photo-captions.html" . }}
 */}}
-{{- $html := string .Content }}
+{{- $html := partial "article-html.html" . }}
 {{- $fi := . }}
 {{- if ne .Language.Lang "fi" }}
   {{- with where .Translations "Language.Lang" "fi" }}{{ $fi = index . 0 }}{{ end }}
