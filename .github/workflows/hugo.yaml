@@ -43,7 +43,9 @@ jobs:
           HUGO_ENVIRONMENT: production
         run: scripts/build-site.sh public
       - name: Check the built archive
-        run: python3 scripts/check-site.py public
+        run: |
+          python3 scripts/check-site.py public
+          node scripts/check-day-nav.cjs public/js/day-nav.js
       - name: Make the redirects for the old address
         run: scripts/make-redirects.sh public redirects
       - name: Pack the site

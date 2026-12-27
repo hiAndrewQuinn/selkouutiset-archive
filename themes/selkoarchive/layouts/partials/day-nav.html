@@ -14,16 +14,16 @@ page's language and name the target day.
 {{- if or $prev $next }}
 <nav class="day-nav" aria-label="{{ cond $fi "Päivät" "Days" }}">
   {{- with $prev }}
-  <a class="day-nav-prev" href="{{ .RelPermalink }}" rel="prev">
-    <span class="day-nav-dir">← {{ cond $fi "Edellinen" "Previous" }}</span>
+  <a class="day-nav-prev" href="{{ .RelPermalink }}" rel="prev" aria-keyshortcuts="J">
+    <span class="day-nav-dir">← {{ cond $fi "Edellinen" "Previous" }} <kbd aria-hidden="true">J</kbd></span>
     <span class="day-nav-date">{{ partial "day-nav-date.html" . }}</span>
   </a>
   {{- else }}
   <span class="day-nav-prev"></span>
   {{- end }}
   {{- with $next }}
-  <a class="day-nav-next" href="{{ .RelPermalink }}" rel="next">
-    <span class="day-nav-dir">{{ cond $fi "Seuraava" "Next" }} →</span>
+  <a class="day-nav-next" href="{{ .RelPermalink }}" rel="next" aria-keyshortcuts="K">
+    <span class="day-nav-dir"><kbd aria-hidden="true">K</kbd> {{ cond $fi "Seuraava" "Next" }} →</span>
     <span class="day-nav-date">{{ partial "day-nav-date.html" . }}</span>
   </a>
   {{- else }}
