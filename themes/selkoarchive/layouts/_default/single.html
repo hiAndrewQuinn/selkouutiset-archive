@@ -17,6 +17,11 @@
   {{- /* Search (Pagefind) reads only what has data-pagefind-body: each edition once,
      on its own day, and not the days that repeat it. */}}
   {{- $e := partial "edition.html" . }}
+  {{- if $e.isHeadlinesOnly }}
+  <aside class="repeat-notice" role="note">
+    {{ if eq .Language.Lang "fi" }}Tästä TV-lähetyksestä on säilynyt vain otsikot.{{ else }}Only the headlines from this TV edition survive.{{ end }}
+  </aside>
+  {{- end }}
   <article class="prose"{{ if and $e.day (not $e.isRepeat) (not $e.isLost) }} data-pagefind-body data-pagefind-meta="title:{{ partial "page-title.html" . }}"{{ end }}>
     {{ partial "photo-captions.html" . }}
   </article>

@@ -10,6 +10,8 @@ theme = 'selkoarchive'
 # capture as a page of its own under /selkouutiset-scrape/ -- the whole scrape,
 # Yle's markup and all, served a second time beside the cleaned pages.
 ignoreFiles = ['[\\/]content[\\/]selkouutiset-scrape[\\/]',
+               # Internal translation request and response artifacts are not page assets.
+               '(^|[\\/])_(request|response)[.]fi[.]en[.]json$',
                # the cleaned repo's tooling, which is not site content
                '[\\/]content[\\/](lib|tests|tools)[\\/]', '[\\/]content[\\/][^\\/]+[.]sh$']
 

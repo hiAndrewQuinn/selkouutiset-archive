@@ -1,0 +1,22 @@
+{{- $raw := .RawContent -}}
+{{- $markdown := replaceRE "(?m)^ {0,3}#{1,6}[ \t]*(?:#+[ \t]*)?$" "" $raw -}}
+{{- if hasPrefix $markdown "## " -}}
+  {{- $markdown = printf "# %s" (strings.TrimPrefix "## " $markdown | replaceRE "(?m)^### " "## ") -}}
+{{- end -}}
+{{- /* Translation sometimes inserts spaces inside Yle CDN URLs. Limit the
+       repair to the URL so that the image description stays intact. */ -}}
+{{- range findRESubmatch `(?m)^!\[[^\n]*?\]\((https://images\.cdn\.yle\.fi/[^)\n]*[ \t][^)\n]*)\)[ \t]*$` $markdown -}}
+  {{- $url := index . 1 -}}
+  {{- $markdown = replace $markdown (index . 0) (replace (index . 0) $url (replaceRE "[ \t]+" "" $url)) -}}
+{{- end -}}
+{{- if eq .Language.Lang "en" -}}
+  {{- $markdown = replace $markdown "Russia launched a submarine missile from the Viennese Sea." "Russia launched a submarine missile from the White Sea." -}}
+  {{- $markdown = replace $markdown "Kokoumus, SDP and Perusfinomaks all want" "The National Coalition Party, the SDP and the Finns Party all want" -}}
+{{- end -}}
+{{- $html := "" -}}
+{{- if eq $markdown $raw -}}
+  {{- $html = string .Content -}}
+{{- else -}}
+  {{- $html = string (.RenderString (dict "display" "block") $markdown) -}}
+{{- end -}}
+{{- return $html -}}
