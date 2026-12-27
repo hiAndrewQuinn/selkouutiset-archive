@@ -29,6 +29,9 @@ switch; nothing loads until they do.
    <span data-taskusanakirja-switch></span>
    ```
 
+Set `data-taskusanakirja-shortcut="T"` on the switch placeholder to give readers
+a T key shortcut. It uses the same setting as the switch.
+
 Mark Finnish pages `<html lang="fi">`: short texts are then looked up
 without having to pass the language test alone. Mark any part of a page
 that should never be looked up with `data-tsk="off"`; hovering there says so.
@@ -44,8 +47,10 @@ way (`Content-Encoding: gzip`), that works too.
 - "known?" marks a word as known and stops underlining it, on this site,
   in this browser (localStorage).
 - The switch remembers its setting.
-- The switch and the boxes are light, whatever the reader's system mode:
-  the embed is a guest on your page (`THEME` in `src/settings.ts`).
+- The switch and the boxes take your page's look: light on a light
+  background, dark on a dark one, judged from what is behind them. A theme
+  toggle of your own that sets a class, `data-theme` or a style on
+  `<html>` or `<body>` is followed at once.
 
 This is the light dictionary. Each box says where the rest is: the
 taskusanakirja browser extension, with example sentences, CEFR levels, the
