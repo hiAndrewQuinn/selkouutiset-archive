@@ -139,22 +139,33 @@ ol.photo-caption li {
 .how-to p { max-width: 20rem; margin: 0; color: var(--dim); font-size: 0.85em; }
 @media print { .how-to { display: none; } }
 
-.compare-toggle {
-  font: inherit;
-  color: var(--link);
-  background: var(--bg);
+aside .compare-toggle {
+  display: inline-block;
+  padding-inline: 0.4em;
   border: 1px solid currentColor;
   border-radius: 0.25em;
-  cursor: pointer;
 }
 
-.compare-toggle[aria-pressed="true"] {
-  color: var(--text);
-  background: var(--hover-bg);
+.htmx-request {
+  cursor: progress;
 }
 
-.compare-status {
-  margin-inline-start: 0.5em;
+html:not(.reading-tools-ready) .anki-links,
+html:not(.reading-tools-ready) .search-line,
+html:not(.reading-tools-ready) .day-nav kbd {
+  display: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 #bilingual-article {

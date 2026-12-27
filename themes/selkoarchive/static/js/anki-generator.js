@@ -792,10 +792,7 @@ class AnkiGenerator {
   }
 }
 
-// Initialize global instance
-window.ankiGenerator = new AnkiGenerator();
-
-// Global function for easy access from HTML
+// Read the current language when invoked, including after an HTMX navigation.
 window.generateAnkiCards = function(level) {
-  window.ankiGenerator.generate(level);
+  new AnkiGenerator().generate(level);
 };

@@ -8,7 +8,10 @@
   <header>
     {{ partial "header.html" . }}
   </header>
-  <main>
+  <main id="reading-page" lang="{{ .Language.Lang }}" hx-history-elt
+    hx-target:inherited="#reading-page" hx-select:inherited="#reading-page"
+    hx-swap:inherited="outerSync show:top" data-page-url="{{ .Permalink }}"
+    data-rss-url="{{ "index.xml" | relLangURL }}">
     {{ block "main" . }}{{ end }}
   </main>
   {{ if not .IsHome }}{{ partial "search-button.html" . }}{{ end }}

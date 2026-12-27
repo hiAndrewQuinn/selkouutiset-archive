@@ -5,21 +5,20 @@
   {{ range .AllTranslations }}
     {{ $langName := or .Language.LanguageName .Language.Lang }}
     {{ $langCode := or .Language.LanguageCode .Language.Lang }}
-    <a href="{{ .RelPermalink }}" hreflang="{{ $langCode }}">[{{ $langName }}]</a>
+    <a href="{{ .RelPermalink }}" hreflang="{{ $langCode }}" hx-boost="true">[{{ $langName }}]</a>
   {{ end }}
   {{ with $other }}
     {{- $fi := eq $.Language.Lang "fi" }}
-    <button type="button" class="compare-toggle" aria-pressed="false" aria-controls="bilingual-article"
-      data-translation="{{ .RelPermalink }}" data-translation-lang="{{ .Language.Lang }}"
-      data-loading="{{ cond $fi "Ladataan käännöstä…" "Loading translation…" }}"
-      data-error="{{ cond $fi "Käännöstä ei voitu ladata. Yritä uudelleen." "Could not load the translation. Try again." }}" hidden>{{ cond $fi "Rinnakkain" "Side by side" }}</button>
-    <span class="compare-status" role="status"></span>
+    {{- $finnishPath := cond $fi $.RelPermalink .RelPermalink }}
+    <a class="compare-toggle" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }}</a>
   {{ end }}
-  <br>
-  Generate Anki Cards:
-  <a href="#" onclick="generateAnkiCards('sentence'); return false;" title="Generate flashcards for each sentence">[sentence]</a>
-  <a href="#" onclick="generateAnkiCards('paragraph'); return false;" title="Generate flashcards for each paragraph">[paragraph]</a>
-  <a href="#" onclick="generateAnkiCards('section'); return false;" title="Generate flashcards for each section">[section]</a>
+  <span class="anki-links">
+    <br>
+    Generate Anki Cards:
+    <a href="#" onclick="generateAnkiCards('sentence'); return false;" title="Generate flashcards for each sentence">[sentence]</a>
+    <a href="#" onclick="generateAnkiCards('paragraph'); return false;" title="Generate flashcards for each paragraph">[paragraph]</a>
+    <a href="#" onclick="generateAnkiCards('section'); return false;" title="Generate flashcards for each section">[section]</a>
+  </span>
   </aside>
   {{ partial "repeat-notice.html" . }}
   {{ partial "day-nav.html" . }}
@@ -34,11 +33,5 @@
   <article class="prose"{{ if and $e.day (not $e.isRepeat) (not $e.isLost) }} data-pagefind-body data-pagefind-meta="title:{{ partial "page-title.html" . }}"{{ end }}>
     {{ partial "photo-captions.html" . }}
   </article>
-  {{ if $other }}
-    <section id="bilingual-article" aria-label="{{ cond (eq .Language.Lang "fi") "Suomi ja englanti rinnakkain" "Finnish and English side by side" }}" hidden></section>
-    <script src="{{ "js/bilingual.js" | relURL }}" defer></script>
-  {{ end }}
   {{ partial "day-nav.html" . }}
-  <script src="{{ "js/anki-generator.js" | relURL }}"></script>
-  <script src="{{ "js/day-nav.js" | relURL }}" defer></script>
 {{ end }}

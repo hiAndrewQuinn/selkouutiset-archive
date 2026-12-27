@@ -3,76 +3,92 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
+const built = !process.argv.includes("--live");
+const origin = built ? "http://archive.test" : "https://finnish.andrew-quinn.me";
+const prefix = "/selkouutiset-archive/";
+const root = path.resolve(process.argv[2]);
+const archive = origin + prefix;
+
+async function routeArchive(page) {
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin || !url.pathname.startsWith(prefix)) return route.abort();
+    if (!built) return route.continue();
+    const entry = url.pathname.slice(prefix.length);
+    const file = path.join(root, entry.endsWith("/") ? entry + "index.html" : entry);
+    try {
+      await fs.access(file);
+      await route.fulfill({ path: file });
+    } catch {
+      await route.abort();
+    }
+  });
+}
+
+async function arrived(page, url) {
+  await page.waitForURL(url);
+  await page.waitForFunction((expected) => {
+    const main = document.querySelector("#reading-page");
+    return new URL(main.dataset.pageUrl).pathname === expected &&
+      document.documentElement.lang === main.lang;
+  }, new URL(url).pathname);
+}
+
+async function compare(page) {
+  const section = page.locator("#bilingual-article");
+  await section.waitFor();
+  assert.equal(await section.locator(".compare-header").innerText(), "Suomi\nEnglish");
+  const titleRow = section.locator(".compare-row").nth(1);
+  assert.equal(await titleRow.locator("[lang=fi] h1").count(), 1);
+  assert.equal(await titleRow.locator("[lang=en] h1").count(), 1);
+  assert.ok(await section.locator(".compare-row:has([lang=fi] p):has([lang=en] p)").count() > 5);
+  assert.ok(await section.locator(".compare-row:has([lang=fi] img):has([lang=en] img)").count() >= 2);
+  assert.equal(await section.locator("[id]").count(), 0);
+}
+
 async function main() {
-  const built = !process.argv.includes("--live");
-  const origin = built ? "http://archive.test" : "https://finnish.andrew-quinn.me";
-  const prefix = "/selkouutiset-archive/";
-  const root = path.resolve(process.argv[2]);
   const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", headless: true });
+  const finnish = archive + "2024/05/11/";
+  const english = archive + "en/2024/05/11/";
+  const bilingual = finnish + "compare/";
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
-    await page.route("**/*", async (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin || !url.pathname.startsWith(prefix)) return route.abort();
-      if (!built) return route.continue();
-      const entry = url.pathname.slice(prefix.length);
-      const file = path.join(root, entry.endsWith("/") ? entry + "index.html" : entry);
-      try {
-        await fs.access(file);
-        await route.fulfill({ path: file });
-      } catch {
-        await route.abort();
-      }
-    });
+    await routeArchive(page);
+    await page.goto(english, { waitUntil: "domcontentloaded" });
+    assert.equal(await page.evaluate(() => htmx.version), "4.0.2");
+    await page.evaluate(() => { window.readingSession = true; });
 
-    for (const [locale, day, label] of [
-      ["fi", "2024/05/11/", "Rinnakkain"],
-      ["en", "en/2024/05/11/", "Side by side"],
-    ]) {
-      const url = origin + prefix + day;
-      let translationRequests = 0;
-      const countTranslation = (request) => {
-        if (request.resourceType() === "fetch" && request.url().endsWith("/2024/05/11/")) {
-          translationRequests++;
-        }
-      };
-      page.on("request", countTranslation);
-      await page.goto(url, { waitUntil: "domcontentloaded" });
-      const article = page.locator("article.prose");
-      const button = page.getByRole("button", { name: label });
-      const comparison = page.locator("#bilingual-article");
-      const currentText = await article.textContent();
-      assert.equal(await comparison.isVisible(), false);
-      assert.equal(translationRequests, 0);
-      assert.equal(await page.locator("aside a[hreflang]").count(), 2);
+    const open = page.getByRole("link", { name: "Side by side" });
+    assert.equal(await open.getAttribute("href"), new URL(bilingual).pathname);
+    await open.click();
+    await arrived(page, bilingual);
+    await compare(page);
+    assert.equal(await page.evaluate(() => window.readingSession), true);
 
-      await button.click();
-      await comparison.waitFor();
-      assert.equal(await button.getAttribute("aria-pressed"), "true");
-      assert.equal(await article.isVisible(), false);
-      assert.equal(page.url(), url);
-      assert.equal(await comparison.locator(".compare-header").innerText(), "Suomi\nEnglish");
+    await page.getByRole("link", { name: "Yksi kieli" }).click();
+    await arrived(page, finnish);
+    await page.locator("article.prose").waitFor();
+    await page.goBack();
+    await arrived(page, bilingual);
+    await compare(page);
+    await page.goBack();
+    await arrived(page, english);
 
-      const titleRow = comparison.locator(".compare-row").nth(1);
-      assert.equal(await titleRow.locator("[lang=fi] h1").count(), 1);
-      assert.equal(await titleRow.locator("[lang=en] h1").count(), 1);
-      assert.ok(await comparison.locator(".compare-row:has([lang=fi] p):has([lang=en] p)").count() > 5);
-      assert.ok(await comparison.locator(".compare-row:has([lang=fi] img):has([lang=en] img)").count() >= 2);
-      assert.equal(await comparison.locator("[id]").count(), 0);
-
-      await button.click();
-      await article.waitFor();
-      assert.equal(await article.textContent(), currentText);
-      assert.equal(await button.getAttribute("aria-pressed"), "false");
-      await button.click();
-      await comparison.waitFor();
-      assert.equal(translationRequests, 1);
-      page.off("request", countTranslation);
-      console.log(locale + ": comparison aligns titles, paragraphs and photos and reuses the loaded translation");
-    }
+    const previous = page.locator('.day-nav a[aria-keyshortcuts="J"]').first();
+    const prevUrl = new URL(await previous.getAttribute("href"), origin).href;
+    await page.keyboard.press("j");
+    await arrived(page, prevUrl);
+    await page.keyboard.press("k");
+    await arrived(page, english);
+    await page.locator('aside a[hreflang="fi"]').click();
+    await arrived(page, finnish);
+    assert.equal(await page.evaluate(() => window.readingSession), true);
 
     await page.keyboard.press("t");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "1");
+    await page.getByRole("link", { name: "Rinnakkain" }).click();
+    await arrived(page, bilingual);
+    assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "1");
     await page.keyboard.press("T");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "0");
     await page.keyboard.press("Control+k");
@@ -82,7 +98,22 @@ async function main() {
     await page.keyboard.type("jkt");
     assert.equal(await input.inputValue(), "jkt");
     assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "0");
-    console.log("T toggles the embedded dictionary and stays inactive in search");
+    console.log("HTMX day, language and comparison navigation, history, and dictionary passed");
+
+    const noJs = await browser.newPage({ javaScriptEnabled: false });
+    await routeArchive(noJs);
+    await noJs.goto(english);
+    await noJs.getByRole("link", { name: "Side by side" }).click();
+    await noJs.waitForURL(bilingual);
+    await compare(noJs);
+    await noJs.getByRole("link", { name: "Yksi kieli" }).click();
+    await noJs.waitForURL(finnish);
+    const next = noJs.locator('.day-nav a[rel="next"]').first();
+    const nextUrl = new URL(await next.getAttribute("href"), origin).href;
+    await next.click();
+    await noJs.waitForURL(nextUrl);
+    await noJs.locator("article.prose").waitFor();
+    console.log("Native links and the full comparison page work with JavaScript disabled");
   } finally {
     await browser.close();
   }
