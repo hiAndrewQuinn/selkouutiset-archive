@@ -39,18 +39,9 @@ aside.repeat-notice {
 }
 
 /* --- Photo lines (see partials/photo-captions.html) ---
-   The leftover "Open image viewer" button label and the photo's caption are
-   context, not news text: set them small and muted, tucked under the photo,
-   so the eye can skip straight to the article. */
+   Set photo captions apart from the article text. */
 :root {
   --photo-note: var(--dim);
-}
-
-.photo-viewer-label {
-  margin: -0.6em 0 0.2em;
-  font-size: 0.7em;
-  letter-spacing: 0.03em;
-  color: var(--photo-note);
 }
 
 .photo-caption {
@@ -64,7 +55,6 @@ aside.repeat-notice {
 }
 
 @media screen and (max-width: 767px) {
-  .photo-viewer-label { margin-top: -0.45em; }
   .photo-caption { margin-bottom: 1em; line-height: 1.25; }
 }
 

@@ -48,4 +48,16 @@ require((site / "pagefind/pagefind-ui.js").stat().st_size > 0, "missing search i
 require(sum(1 for _ in site.rglob("*.html")) >= 9000, "archive has fewer than 9,000 HTML pages")
 require(not any(site.rglob("_request.fi.en.json")), "translation requests were published")
 require(not any(site.rglob("_response.fi.en.json")), "translation responses were published")
+
+for day, alt in [
+    ("en/2016/12/18", "A red Christmas ornament on a snowy fir branch."),
+    ("2018/10/19", "Rivi teollisuuspesukoneita."),
+]:
+    page = read(f"{day}/index.html")
+    require(f'alt="{alt}"' in page, f"{day}: missing photo description")
+    require("class=photo-caption" in page, f"{day}: photo captions are missing")
+    require("Open image viewer" not in page and "Avaa kuvien katselu" not in page,
+            f"{day}: leftover photo viewer label")
+require("the great grey owl" in read("en/2023/05/09/index.html"), "owl name translation regressed")
+
 print("Archive smoke tests passed")

@@ -12,8 +12,8 @@ viewer"), and usually a caption ending in a photo credit:
 
   Helsingin Elielinaukiolla ei näkynyt monta bussia ... Kuva: Petteri Juuti / Yle
 
-The button line is always marked (class "photo-viewer-label"). The paragraph after
-it is marked as a caption (class "photo-caption") only when, in the Finnish page,
+The old button label identifies where a caption can begin and is omitted from
+the output. The paragraph after it is marked as a caption only when, in the Finnish page,
 it carries a credit ("Kuva:", "Grafiikka:", ...). Not every photo has a caption:
 after an uncaptioned one comes the article's own text, which must never be dimmed.
 Checked against the <figcaption>s of Yle's original HTML for 15,813 photos: every
@@ -32,11 +32,10 @@ A caption that starts with a number and a full stop ("9. toukokuuta 1950 ...")
 is read by Markdown as a numbered list, so it is an <ol> rather than a <p>; it is
 marked all the same, and the stylesheet sets its number inline, as text.
 
-The paragraphs stay <p> elements and keep their text; only a class is added, so
-the Anki card generator, which reads paragraphs, sees the page as before.
+Caption paragraphs keep their text and structure for the Anki card generator.
 
 @context {page} . A day's page.
-@returns {template.HTML} .Content with the photo lines marked.
+@returns {template.HTML} Article HTML with captions marked and viewer labels removed.
 
 @example: {{ partial "photo-captions.html" . }}
 */}}
@@ -45,10 +44,10 @@ the Anki card generator, which reads paragraphs, sees the page as before.
 {{- if ne .Language.Lang "fi" }}
   {{- with where .Translations "Language.Lang" "fi" }}{{ $fi = index . 0 }}{{ end }}
 {{- end }}
-{{- $label := `<p class="photo-viewer-label">` }}
-{{- $html = replaceRE `<p>(Avaa kuvien katselu|Open image viewer)</p>` (printf "%s$1</p>" $label) $html }}
+{{- $label := `<!-- viewer label -->` }}
+{{- $html = replaceRE `<p>(Avaa kuvien katselu|Open image viewer)</p>` $label $html }}
 {{- $credit := `\b(?:Kuva|Kuvat|Grafiikka|Kartta|Lähde|Photo|Photos|Picture|Image|Graphic|Graphics|Map|Source)\s*:` }}
-{{- $parts := split $html $label }}{{/* parts 1..n each start with label n's text */}}
+{{- $parts := split $html $label }}{{/* parts 1..n each follow a label */}}
 {{- /* One flag per photo: is the paragraph after its label a credited caption? */}}
 {{- $flags := slice }}
 {{- range findRESubmatch `(?m)^Avaa kuvien katselu[ \t]*$(?:\n\n([^\n]*))?` $fi.RawContent -1 }}
@@ -57,14 +56,14 @@ the Anki card generator, which reads paragraphs, sees the page as before.
 {{- if ne (len $flags) (sub (len $parts) 1) }}{{/* no usable Finnish page: this page's own credits */}}
   {{- $flags = slice }}
   {{- range after 1 $parts }}
-    {{- $flags = $flags | append (findRE (printf `^[^<]*</p>\s*<(?:p|ol)\b[^\n]*?%s` $credit) . 1 | len | lt 0) }}
+    {{- $flags = $flags | append (findRE (printf `^\s*<(?:p|ol)\b[^\n]*?%s` $credit) . 1 | len | lt 0) }}
   {{- end }}
 {{- end }}
 {{- $out := index $parts 0 }}
 {{- range $i, $part := after 1 $parts }}
   {{- if index $flags $i }}
-    {{- $part = replaceRE `^([^<]*</p>\s*)<(p|ol)\b` `${1}<$2 class="photo-caption"` $part 1 }}
+    {{- $part = replaceRE `^(\s*)<(p|ol)\b` `${1}<$2 class="photo-caption"` $part 1 }}
   {{- end }}
-  {{- $out = printf "%s%s%s" $out $label $part }}
+  {{- $out = printf "%s%s" $out $part }}
 {{- end }}
 {{- return (safeHTML $out) }}
