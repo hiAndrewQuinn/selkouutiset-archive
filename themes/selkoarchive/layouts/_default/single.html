@@ -12,7 +12,7 @@
   {{ end }}
   {{ with $other }}
     {{- $finnishPath := cond $fi $.RelPermalink .RelPermalink }}
-    <a class="compare-toggle" title="{{ cond $fi "R tai C" "R or C" }}" aria-keyshortcuts="R" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }} <kbd aria-hidden="true">R</kbd></a>
+    <a class="compare-toggle" aria-keyshortcuts="C R" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Compare" }} <kbd aria-hidden="true">[C / R]</kbd></a>
   {{ end }}
   <details class="reading-type">
     <summary aria-label="{{ cond $fi "Lukuasetukset" "Reading settings" }}">Aa</summary>

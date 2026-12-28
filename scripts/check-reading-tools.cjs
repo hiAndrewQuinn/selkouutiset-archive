@@ -35,6 +35,9 @@ async function arrived(page, url) {
 }
 
 async function compare(page) {
+  const control = page.locator('.compare-toggle[aria-current="page"]');
+  assert.equal(await control.textContent(), "Rinnakkain [C / R]");
+  assert.equal(await control.getAttribute("aria-keyshortcuts"), "C R");
   const section = page.locator("#bilingual-article");
   await section.waitFor();
   assert.deepEqual(await section.locator(".compare-header strong").allTextContents(), ["Suomi", "English"]);
@@ -67,7 +70,8 @@ async function main() {
     assert.equal(await page.evaluate(() => htmx.version), "4.0.2");
     await page.evaluate(() => { window.readingSession = true; });
 
-    const open = page.getByRole("link", { name: "Side by side" });
+    const open = page.getByRole("link", { name: "Compare" });
+    assert.equal(await open.innerText(), "Compare [C / R]");
     assert.equal(await open.getAttribute("href"), new URL(bilingual).pathname);
     const progress = page.locator(".reading-progress-bar");
     assert.equal(await progress.isVisible(), false);
@@ -89,7 +93,7 @@ async function main() {
     await compare(page);
     assert.equal(await page.evaluate(() => window.readingSession), true);
 
-    await page.getByRole("link", { name: "Yksi kieli" }).click();
+    await page.locator('.reading-languages a[hreflang="fi"]').click();
     await arrived(page, finnish);
     await page.locator("article.prose").waitFor();
     await page.goBack();
@@ -115,7 +119,7 @@ async function main() {
     await toast(page, "E", "English");
     await arrived(page, english);
     await page.keyboard.press("r");
-    await toast(page, "R", "Side by side");
+    await toast(page, "R", "Compare");
     await arrived(page, bilingual);
     await page.keyboard.press("r");
     await toast(page, "R", "Rinnakkain");
@@ -200,12 +204,12 @@ async function main() {
     const noJs = await browser.newPage({ javaScriptEnabled: false });
     await routeArchive(noJs);
     await noJs.goto(english);
-    await noJs.getByRole("link", { name: "Side by side" }).click();
+    await noJs.getByRole("link", { name: "Compare" }).click();
     await noJs.waitForURL(bilingual);
     await compare(noJs);
     assert.equal(await noJs.locator(".reading-progress-bar").isVisible(), false);
     assert.equal(await noJs.locator("#shortcut-toast.is-visible").count(), 0);
-    await noJs.getByRole("link", { name: "Yksi kieli" }).click();
+    await noJs.locator('.reading-languages a[hreflang="fi"]').click();
     await noJs.waitForURL(finnish);
     const next = noJs.locator('.day-nav a[rel="next"]').first();
     const nextUrl = new URL(await next.getAttribute("href"), origin).href;

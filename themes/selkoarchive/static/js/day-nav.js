@@ -1,13 +1,13 @@
 const readingShortcuts = new Map([
   ["J", "previous"],
   ["K", "next"],
+  ["C", "comparison"],
   ["R", "comparison"],
   ["S", "finnish"],
   ["E", "english"],
 ]);
 
 const readingAliases = new Map([
-  ["C", "R"],
   ["ArrowLeft", "J"],
   ["ArrowRight", "K"],
 ]);
@@ -28,12 +28,12 @@ document.addEventListener("keydown", (event) => {
       target?.closest?.("input, textarea, select, [role='textbox']") ||
       document.querySelector("dialog[open]")) return;
 
-  const link = document.querySelector(`:is(.day-nav, .reading-languages) a[aria-keyshortcuts="${key}"]`);
-  if (!link && !(key === "R" && document.getElementById("bilingual-article"))) return;
+  const link = document.querySelector(`:is(.day-nav, .reading-languages) a[aria-keyshortcuts~="${key}"]`);
+  if (!link) return;
 
   event.preventDefault();
   document.dispatchEvent(new CustomEvent("archive:shortcut", {
-    detail: { key: pressed === "C" ? pressed : key, action },
+    detail: { key, action },
   }));
-  if (link && link.getAttribute("aria-current") !== "page") link.click();
+  if (link.getAttribute("aria-current") !== "page") link.click();
 });

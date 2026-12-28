@@ -5,7 +5,7 @@
   const labels = {
     previous: ["Edellinen päivä", "Previous day"],
     next: ["Seuraava päivä", "Next day"],
-    comparison: ["Rinnakkain", "Side by side"],
+    comparison: ["Rinnakkain", "Compare"],
     finnish: ["Suomi", "Suomi"],
     english: ["English", "English"],
     search: ["Haku", "Search"],

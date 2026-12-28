@@ -49,7 +49,7 @@ Some days are **partially lost**: for 103 TV editions from 2016–2023, yle.fi n
 
 **Previous / next day** links sit above and below every day's article, so the archive can be read in order either way (`partials/day-nav.html`). Days are ordered by their `YYYY/MM/DD` directory; English pages step between English pages, skipping days that exist only in Finnish. Repeat and lost-day pages are steps like any other. Press J or ← for the previous day and K or → for the next.
 
-**Side by side** appears next to the language links when the edition is available in both Finnish and English. It opens a standalone comparison page that aligns the articles by content block, with Finnish on the left. The build generates these pages from the same corrected articles as the individual editions. HTMX 4 enhances day, language and comparison links by swapping the reading area. Press R or C for side by side, S for Finnish, or E for English. The links also work with JavaScript disabled.
+**Compare [C / R]** (Finnish **Rinnakkain [C / R]**) appears next to the language links when the edition is available in both Finnish and English. It opens a standalone comparison page that aligns the articles by content block, with Finnish on the left. The build generates these pages from the same corrected articles as the individual editions. HTMX 4 enhances day, language and comparison links by swapping the reading area. Press C or R to compare, S for Finnish, or E for English. The links also work with JavaScript disabled.
 
 **Aa** adjusts the article font, size and line spacing. On narrow screens each English translation follows its Finnish passage. Choose Alongside or Below to override the automatic layout. The browser remembers these preferences across days and languages.
 

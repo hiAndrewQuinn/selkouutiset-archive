@@ -4,7 +4,7 @@ const vm = require("node:vm");
 
 const script = fs.readFileSync(process.argv[2], "utf8");
 
-function press(key, { event = {}, target = {}, dialog = false, missing = "", current = "", comparing = false } = {}) {
+function press(key, { event = {}, target = {}, dialog = false, missing = "", current = "" } = {}) {
   const clicks = [];
   const toasts = [];
   let prevented = false;
@@ -27,13 +27,9 @@ function press(key, { event = {}, target = {}, dialog = false, missing = "", cur
         assert.equal(type, "keydown");
         keydown = handler;
       },
-      getElementById(id) {
-        assert.equal(id, "bilingual-article");
-        return comparing;
-      },
       querySelector(selector) {
         if (selector === "dialog[open]") return dialog;
-        const shortcut = /^:is\(\.day-nav, \.reading-languages\) a\[aria-keyshortcuts="([JKRSE])"\]$/.exec(selector)?.[1];
+        const shortcut = /^:is\(\.day-nav, \.reading-languages\) a\[aria-keyshortcuts~="([JKCRSE])"\]$/.exec(selector)?.[1];
         assert.ok(shortcut, selector);
         return shortcut === missing ? null : {
           click: () => clicks.push(shortcut),
@@ -53,9 +49,9 @@ for (const key of ["R", "S", "E"]) {
   assert.deepEqual(press(key.toLowerCase()), { clicks: [key], toasts: [key], prevented: true });
 }
 assert.deepEqual(press("s", { current: "S" }), { clicks: [], toasts: ["S"], prevented: true });
-assert.deepEqual(press("r", { missing: "R", comparing: true }), { clicks: [], toasts: ["R"], prevented: true });
+assert.deepEqual(press("r", { current: "R" }), { clicks: [], toasts: ["R"], prevented: true });
 
-assert.deepEqual(press("c"), { clicks: ["R"], toasts: ["C"], prevented: true });
+assert.deepEqual(press("c"), { clicks: ["C"], toasts: ["C"], prevented: true });
 assert.deepEqual(press("ArrowLeft"), { clicks: ["J"], toasts: ["J"], prevented: true });
 assert.deepEqual(press("ArrowRight"), { clicks: ["K"], toasts: ["K"], prevented: true });
 
@@ -70,7 +66,7 @@ assert.deepEqual(press("j", { missing: "J" }), ignored);
 assert.deepEqual(press("e", { missing: "E" }), ignored);
 assert.deepEqual(press("r", { missing: "R" }), ignored);
 assert.deepEqual(press("/"), ignored);
-assert.deepEqual(press("c", { missing: "R" }), ignored);
+assert.deepEqual(press("c", { missing: "C" }), ignored);
 assert.deepEqual(press("ArrowLeft", { event: { shiftKey: true } }), ignored);
 assert.deepEqual(press("ArrowRight", { target: { closest: () => ({}) } }), ignored);
 console.log("Reading navigation shortcut checks passed");
