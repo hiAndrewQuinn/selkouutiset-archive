@@ -417,3 +417,11 @@ html[data-layout="stack"] { --paired-columns: 1fr; --paired-header: none; --tran
 html[data-layout="stack"] #bilingual-article { max-inline-size: 43rem; }
 .compare-cell[lang="en"] { color: var(--translation-color, inherit); }
 @media print { .reading-type { display: none; } }
+
+/* Let standalone photos use the space outside a narrow text column. */
+@supports (width: 1cqw) {
+  html { container-type: inline-size; }
+  :is(.compare-photo > .compare-cell, #reading-page > .prose) > p:has(> img:only-child) {
+    margin-inline: min(0px, calc(50% - 50cqw + 1.25rem));
+  }
+}
