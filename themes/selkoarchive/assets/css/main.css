@@ -316,6 +316,17 @@ html:not(.reading-tools-ready) .reading-languages kbd {
   .reading-languages .compare-toggle { padding-inline-start: 0.55rem; }
 }
 
+.compare-photo > .compare-cell { grid-column: 1 / -1; }
+.compare-photo img,
+.prose > img,
+.prose > p > img:only-child {
+  display: block;
+  margin-inline: auto;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
 .compare-cell img {
   max-width: 100%;
   height: auto;

@@ -45,7 +45,11 @@ async function compare(page) {
   assert.equal(await titleRow.locator("[lang=fi] h1").count(), 1);
   assert.equal(await titleRow.locator("[lang=en] h1").count(), 1);
   assert.ok(await section.locator(".compare-row:has([lang=fi] p):has([lang=en] p)").count() > 5);
-  assert.ok(await section.locator(".compare-row:has([lang=fi] img):has([lang=en] img)").count() >= 2);
+  const photos = section.locator(".compare-photo");
+  assert.ok(await photos.count() >= 2);
+  assert.equal(await photos.locator("img").count(), await photos.count());
+  assert.equal(await photos.evaluateAll(rows => rows.every(row =>
+    row.querySelector(".compare-cell").clientWidth === row.clientWidth)), true);
   assert.equal(await section.locator("[id]").count(), 0);
 }
 
@@ -216,6 +220,8 @@ async function main() {
     await next.click();
     await noJs.waitForURL(nextUrl);
     await noJs.locator("article.prose").waitFor();
+    await noJs.goto(archive + "2026/12/19/compare/");
+    assert.ok(await noJs.locator(".compare-row:has([lang=fi] .photo-caption):has([lang=en] .photo-caption)").count() > 0);
     console.log("Native links and the full comparison page work with JavaScript disabled");
   } finally {
     await browser.close();

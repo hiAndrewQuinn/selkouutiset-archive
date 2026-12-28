@@ -91,6 +91,18 @@ function cell(block, language, articleUrl) {
   return cell;
 }
 
+// Only collapse standalone images. Keep mixed text and translated captions intact.
+function photoKey(cell) {
+  const block = cell.childNodes[0];
+  const image = block?.tagName === "p" && block.childNodes.length === 1
+    ? block.childNodes[0] : block;
+  if (image?.tagName !== "img" || !attr(image, "src")) return;
+  const url = new URL(attr(image, "src"));
+  // Translations sometimes round the aspect ratio in Yle transformation URLs.
+  const asset = url.hostname === "images.cdn.yle.fi" && url.pathname.match(/\/v\d+\/(.+)$/);
+  return asset ? "yle:" + asset[1] : url.href;
+}
+
 const files = (await readdir(englishRoot, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile() && entry.name === "index.html")
   .map((entry) => relative(englishRoot, join(entry.parentPath, entry.name)).split(sep).join("/"))
@@ -149,8 +161,18 @@ for (const file of files) {
   const blocks = (article) => article.childNodes.filter((block) => block.tagName);
   for (const [fi, en] of align(blocks(original), blocks(translation))) {
     const row = element("div", { class: "compare-row" });
-    tree.appendChild(row, cell(fi, "fi", fiUrl));
-    tree.appendChild(row, cell(en, "en", enUrl));
+    const left = cell(fi, "fi", fiUrl);
+    const right = cell(en, "en", enUrl);
+    const first = photoKey(left);
+    const second = photoKey(right);
+    if ((first || second) && (!fi || first) && (!en || second)) {
+      setAttr(row, "class", "compare-row compare-photo");
+      if (first) tree.appendChild(row, left);
+      if (second && first !== second) tree.appendChild(row, right);
+    } else {
+      tree.appendChild(row, left);
+      tree.appendChild(row, right);
+    }
     tree.appendChild(compare, row);
   }
   const lastNav = main.childNodes.findLast((node) => hasClass(node, "day-nav"));
