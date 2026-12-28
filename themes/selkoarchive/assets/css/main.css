@@ -282,12 +282,13 @@ html:not(.reading-tools-ready) .reading-languages kbd {
 
 .compare-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: var(--paired-columns, repeat(2, minmax(0, 1fr)));
   column-gap: clamp(0.65rem, 3vw, 2rem);
   border-block-end: 1px solid var(--rule-soft);
 }
 
 .compare-header {
+  display: var(--paired-header, grid);
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
@@ -365,3 +366,43 @@ html:not(.reading-tools-ready) .reading-languages kbd {
 @media print {
   #shortcut-toast { display: none; }
 }
+
+/* Keep article preferences independent of the archive masthead and navigation. */
+html:not(.reading-tools-ready) .reading-type { display: none; }
+.reading-type { margin: 0 0 0 auto; }
+.reading-type[open] { flex-basis: 100%; }
+.reading-type summary { width: fit-content; margin-left: auto; cursor: pointer; color: var(--link); }
+.reading-type > div { display: flex; flex-wrap: wrap; gap: .6rem 1rem; padding-block: .6rem; font-size: .85rem; }
+.reading-type label { display: grid; gap: .2rem; }
+.reading-type select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule-soft);
+  border-radius: .3rem;
+  padding: .3rem;
+}
+[data-face="serif"] { --reading-face: Georgia, serif; }
+[data-face="system"] { --reading-face: system-ui, sans-serif; }
+[data-size="small"] { --reading-size: 90%; }
+[data-size="large"] { --reading-size: 120%; }
+[data-size="larger"] { --reading-size: 145%; }
+[data-spacing="tight"] { --reading-spacing: 1.45; }
+[data-spacing="loose"] { --reading-spacing: 2; }
+#reading-page > .prose, .compare-cell {
+  font-family: var(--reading-face, inherit);
+  font-size: var(--reading-size, inherit);
+  line-height: var(--reading-spacing, inherit);
+}
+@media (hover: hover) {
+  .compare-row:not(.compare-header):hover {
+    background: color-mix(in srgb, var(--link) 9%, var(--bg));
+  }
+}
+@media (max-width: 40rem) {
+  html:not([data-layout="columns"]) { --paired-columns: 1fr; --paired-header: none; --translation-color: var(--dim); }
+}
+html[data-layout="stack"] { --paired-columns: 1fr; --paired-header: none; --translation-color: var(--dim); }
+html[data-layout="stack"] #bilingual-article { max-inline-size: 43rem; }
+.compare-cell[lang="en"] { color: var(--translation-color, inherit); }
+@media print { .reading-type { display: none; } }

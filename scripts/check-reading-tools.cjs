@@ -37,7 +37,7 @@ async function arrived(page, url) {
 async function compare(page) {
   const section = page.locator("#bilingual-article");
   await section.waitFor();
-  assert.equal(await section.locator(".compare-header").innerText(), "Suomi\nEnglish");
+  assert.deepEqual(await section.locator(".compare-header strong").allTextContents(), ["Suomi", "English"]);
   const titleRow = section.locator(".compare-row").nth(1);
   assert.equal(await titleRow.locator("[lang=fi] h1").count(), 1);
   assert.equal(await titleRow.locator("[lang=en] h1").count(), 1);
@@ -124,6 +124,33 @@ async function main() {
     await toast(page, "S", "Suomi");
     await arrived(page, finnish);
 
+    await page.keyboard.press("c");
+    await toast(page, "C", "Rinnakkain");
+    await arrived(page, bilingual);
+    const columns = () => page.locator(".compare-row").nth(1).evaluate(
+      row => getComputedStyle(row).gridTemplateColumns.split(" ").length);
+    assert.equal(await columns(), 1);
+    await page.setViewportSize({ width: 1200, height: 800 });
+    assert.equal(await columns(), 2);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.locator(".reading-type summary").click();
+    await page.locator('[data-reading="layout"]').selectOption("columns");
+    await page.locator('[data-reading="size"]').selectOption("large");
+    assert.equal(await columns(), 2);
+    await page.locator(".reading-type summary").click();
+    const previousDay = await page.locator(".day-nav-prev").first().getAttribute("href");
+    await page.keyboard.press("ArrowLeft");
+    await arrived(page, new URL(previousDay, origin).href);
+    await page.waitForFunction(() => document.querySelector('[data-reading="size"]')?.value === "large");
+    await page.keyboard.press("ArrowRight");
+    await arrived(page, bilingual);
+    await page.reload();
+    await arrived(page, bilingual);
+    assert.equal(await columns(), 2);
+    assert.equal(await page.locator('[data-reading="size"]').inputValue(), "large");
+    await page.keyboard.press("s");
+    await arrived(page, finnish);
+
     await page.keyboard.press("t");
     await toast(page, "T", "Sanakirja päälle");
     await page.waitForFunction(() => localStorage.getItem("taskusanakirja-on") === "1");
@@ -139,8 +166,8 @@ async function main() {
     const input = page.locator("dialog[open] .pagefind-ui__search-input");
     await input.waitFor();
     await input.focus();
-    await page.keyboard.type("jkt rse");
-    assert.equal(await input.inputValue(), "jkt rse");
+    await page.keyboard.type("jkt rsec");
+    assert.equal(await input.inputValue(), "jkt rsec");
     assert.equal(await page.evaluate(() => localStorage.getItem("taskusanakirja-on")), "0");
     assert.equal(await page.locator("#shortcut-toast.is-visible kbd").filter({ hasText: /^T$/ }).count(), 0);
     await page.keyboard.press("Escape");

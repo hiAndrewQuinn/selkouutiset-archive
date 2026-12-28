@@ -12,8 +12,44 @@
   {{ end }}
   {{ with $other }}
     {{- $finnishPath := cond $fi $.RelPermalink .RelPermalink }}
-    <a class="compare-toggle" aria-keyshortcuts="R" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }} <kbd aria-hidden="true">R</kbd></a>
+    <a class="compare-toggle" title="{{ cond $fi "R tai C" "R or C" }}" aria-keyshortcuts="R" href="{{ printf "%scompare/" $finnishPath }}" hx-boost="true">{{ cond $fi "Rinnakkain" "Side by side" }} <kbd aria-hidden="true">R</kbd></a>
   {{ end }}
+  <details class="reading-type">
+    <summary aria-label="{{ cond $fi "Lukuasetukset" "Reading settings" }}">Aa</summary>
+    <div>
+      <label>{{ cond $fi "Kirjasin" "Font" }}
+        <select data-reading="face">
+          <option value="default">Lexend Deca</option>
+          <option value="serif">Georgia</option>
+          <option value="system">{{ cond $fi "Järjestelmä" "System" }}</option>
+        </select>
+      </label>
+      <label>{{ cond $fi "Koko" "Size" }}
+        <select data-reading="size">
+          <option value="small">90%</option>
+          <option value="default" selected>100%</option>
+          <option value="large">120%</option>
+          <option value="larger">145%</option>
+        </select>
+      </label>
+      <label>{{ cond $fi "Riviväli" "Spacing" }}
+        <select data-reading="spacing">
+          <option value="tight">1.45</option>
+          <option value="default" selected>1.65</option>
+          <option value="loose">2</option>
+        </select>
+      </label>
+      {{ with $other }}
+      <label>{{ cond $fi "Käännös" "Translation" }}
+        <select data-reading="layout">
+          <option value="default">{{ cond $fi "Automaattinen" "Automatic" }}</option>
+          <option value="columns">{{ cond $fi "Vieressä" "Alongside" }}</option>
+          <option value="stack">{{ cond $fi "Alla" "Below" }}</option>
+        </select>
+      </label>
+      {{ end }}
+    </div>
+  </details>
   </nav>
   <span class="anki-links">
     <span class="reading-control-label">Anki</span>

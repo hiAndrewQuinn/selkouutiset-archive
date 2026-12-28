@@ -17,6 +17,7 @@ function press(key, { event = {}, target = {}, dialog = false, missing = "", cur
         this.detail = options.detail;
       }
     },
+    window: { getSelection: () => ({ isCollapsed: true }) },
     document: {
       dispatchEvent(event) {
         assert.equal(event.type, "archive:shortcut");
@@ -54,6 +55,10 @@ for (const key of ["R", "S", "E"]) {
 assert.deepEqual(press("s", { current: "S" }), { clicks: [], toasts: ["S"], prevented: true });
 assert.deepEqual(press("r", { missing: "R", comparing: true }), { clicks: [], toasts: ["R"], prevented: true });
 
+assert.deepEqual(press("c"), { clicks: ["R"], toasts: ["C"], prevented: true });
+assert.deepEqual(press("ArrowLeft"), { clicks: ["J"], toasts: ["J"], prevented: true });
+assert.deepEqual(press("ArrowRight"), { clicks: ["K"], toasts: ["K"], prevented: true });
+
 const ignored = { clicks: [], toasts: [], prevented: false };
 for (const flag of ["ctrlKey", "metaKey", "altKey", "defaultPrevented", "isComposing", "repeat"]) {
   assert.deepEqual(press("k", { event: { [flag]: true } }), ignored, flag);
@@ -65,4 +70,7 @@ assert.deepEqual(press("j", { missing: "J" }), ignored);
 assert.deepEqual(press("e", { missing: "E" }), ignored);
 assert.deepEqual(press("r", { missing: "R" }), ignored);
 assert.deepEqual(press("/"), ignored);
+assert.deepEqual(press("c", { missing: "R" }), ignored);
+assert.deepEqual(press("ArrowLeft", { event: { shiftKey: true } }), ignored);
+assert.deepEqual(press("ArrowRight", { target: { closest: () => ({}) } }), ignored);
 console.log("Reading navigation shortcut checks passed");

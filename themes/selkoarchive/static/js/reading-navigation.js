@@ -37,3 +37,35 @@ document.addEventListener("alpine:init", () => {
     };
   });
 });
+
+// Keep settings outside the reading area that HTMX replaces on each day.
+(() => {
+  const root = document.documentElement;
+  const key = "selkouutiset-reading";
+  let preferences = {};
+  try {
+    preferences = JSON.parse(localStorage.getItem(key)) || {};
+  } catch { /* Storage is optional. */ }
+
+  function restore() {
+    for (const select of document.querySelectorAll("select[data-reading]")) {
+      const field = select.dataset.reading;
+      const value = preferences[field];
+      select.value = Array.from(select.options).some(option => option.value === value)
+        ? value : "default";
+      root.dataset[field] = select.value;
+    }
+  }
+
+  document.addEventListener("change", ({ target }) => {
+    if (!target.matches("select[data-reading]")) return;
+    preferences = { ...preferences, [target.dataset.reading]: target.value };
+    restore();
+    try {
+      localStorage.setItem(key, JSON.stringify(preferences));
+    } catch { /* Keep the choice for this session. */ }
+  });
+  document.addEventListener("htmx:after:swap", restore);
+  window.addEventListener("pageshow", restore);
+  restore();
+})();
